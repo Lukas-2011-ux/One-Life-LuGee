@@ -1,0 +1,26 @@
+ONE LIFE - DIFFICULTY / CHECKPOINT / MONSTER UPDATE
+
+DIFFICULTY FUNCTION  f(x) = a*x + b      (x = floor, f(x) = difficulty)
+- In LukasRunner.html: DIFFICULTY_A = 0.2 and DIFFICULTY_B = -3  ->  f(x) = 0.2x - 3
+- Floors 1-15 have difficulty 0 (exactly the old levels). Floor 16 = 0.2, floor 20 = 1.0, floor 30 = 3.0, floor 45 = 6.0.
+- The HUD shows the current difficulty next to the biome name once it is above 0.
+- Difficulty makes: more monsters (+ extra roll on empty platforms, more flyers), tougher monsters (tier 3+) more common,
+  monsters faster, wider gaps, narrower platforms, more spikes, rotating lasers on normal runs from floor 25,
+  and an extra elite from floor ~28.
+- To retune: change DIFFICULTY_A (steepness) and DIFFICULTY_B (where it starts).
+
+CHECKPOINTS
+- A checkpoint is now unlocked after every 10 floors (10, 20, 30 ...) instead of every 5. Change CHECKPOINT_EVERY to adjust.
+
+MONSTERS (every monster has its own fixed HP, shown as one bar segment per HP above it and in the Bestiary)
+- Vaulter  (3 HP, from floor 6): hunts you across the level, jumping over gaps and hopping from platform to platform.
+- Spitter  (2 HP, from floor 9): lobs slow arcing acid globs.
+- Hive Mother (4 HP, from floor 16): flying nest that releases Drones (no rewards from the released drones).
+- Existing monsters keep their HP (Crawler 1, Juggernaut 3, Gunship 2, Warden 5, Wraith 4 ...).
+
+SHIELD / SLAM BALANCE
+- The shield now has health: 3 HP (+1 per level of Aegis Reserve). Every blocked bullet, blast, shockwave, spike hit, laser hit or
+  enemy touch costs 1 HP (one source only counts once per half second). At 0 HP the shield breaks. HP is shown in the HUD and as pips above the player.
+- The shield can be used once per floor by default. New upgrade "Aegis Charges" (max level 2, cost 400 x2.4 per level) adds +1 use per floor per level: up to 3 uses per floor. Uses reset on every new floor.
+- The shield only blocks: touching an enemy with it no longer kills it (it just costs 1 shield HP and bounces you back).
+- Ground slam is limited: it hits only the 2 nearest enemies for 2 damage (before: every enemy in range for 3), and a slam landing on an enemy deals 2.
