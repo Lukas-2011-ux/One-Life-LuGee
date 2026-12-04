@@ -4062,7 +4062,7 @@
             renderControlsUI(); updateHudLabels();
         }
 
-        // SECRET CHEAT: type Lukasgeerts during a run to receive 4000 permanent coins once.
+        // SECRET CHEAT: type Lukasgeerts during a run to receive 25000 permanent coins once.
         let lukasgeertsBuffer = '';
         const LUKASGEERTS_CHEAT = 'Lukasgeerts';
         function showCheatMessage(message) {
@@ -4089,11 +4089,11 @@
                 if (lukasgeertsBuffer.toLowerCase() === LUKASGEERTS_CHEAT.toLowerCase()) {
                     lukasgeertsBuffer = '';
                     if (!savedData.lukasgeertsUsed) {
-                        savedData.coins = (Number(savedData.coins) || 0) + 4000;
+                        savedData.coins = (Number(savedData.coins) || 0) + 25000;
                         savedData.lukasgeertsUsed = true;
                         saveGameData();
                         updateMenuStats();
-                        showCheatMessage('+4000 COINS! CHEAT USED');
+                        showCheatMessage('+25000 COINS! CHEAT USED');
                     } else {
                         showCheatMessage('CHEAT ALREADY USED');
                     }
