@@ -303,7 +303,7 @@
           <div class="max-w-5xl mx-auto">
             <div class="flex items-center justify-between mb-5"><div><div class="text-xs tracking-[.3em] text-cyan-300 font-orbitron">RUN PROTOCOL</div><h2 class="text-3xl font-black font-orbitron text-white">SELECT GAME MODE</h2></div><button id="btn-mode-close" class="neon-button px-4 py-2 rounded-lg text-slate-300">BACK</button></div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              <button data-mode="NORMAL" class="mode-card text-left rounded-2xl p-4 border border-cyan-700 bg-cyan-950/40 hover:border-cyan-300"><b class="block font-orbitron text-cyan-200 text-lg">NORMAL</b><span class="text-xs text-slate-300">Balanced run, checkpoints every 10 floors, gets harder after floor 15.</span></button>
+              <button data-mode="NORMAL" class="mode-card text-left rounded-2xl p-4 border border-cyan-700 bg-cyan-950/40 hover:border-cyan-300"><b class="block font-orbitron text-cyan-200 text-lg">NORMAL</b><span class="text-xs text-slate-300">Balanced run, checkpoints every 5 floors, gets harder after floor 15.</span></button>
               <button data-mode="HARDCORE" class="mode-card text-left rounded-2xl p-4 border border-red-800 bg-red-950/40 hover:border-red-300"><b class="block font-orbitron text-red-200 text-lg">HARDCORE</b><span class="text-xs text-slate-300">No checkpoint starts and no revive/last-stand safety; separate record.</span></button>
               <button data-mode="ENDLESS" class="mode-card text-left rounded-2xl p-4 border border-violet-800 bg-violet-950/40 hover:border-violet-300"><b class="block font-orbitron text-violet-200 text-lg">ENDLESS</b><span class="text-xs text-slate-300">Push for your longest survival and score; tracked separately.</span></button>
               <button data-mode="TIME_TRIAL" class="mode-card text-left rounded-2xl p-4 border border-amber-800 bg-amber-950/40 hover:border-amber-300"><b class="block font-orbitron text-amber-200 text-lg">TIME TRIAL</b><span class="text-xs text-slate-300">Record run duration and best score independently.</span></button>
@@ -683,6 +683,7 @@
             gemUpgrades: { coinBonus: 0 },
             tokenUpgrades: { killBounty: 0, runStash: 0 },
             lukasgeertsUsed: false,
+            emiel70Used: false,
             highScore: 0,
             bestFloor: 1,
             checkpointFloor: 1,
@@ -710,6 +711,7 @@
             }
             savedData.checkpointFloor = Math.max(1, Math.floor(Number(savedData.checkpointFloor) || 1));
             savedData.lukasgeertsUsed = !!savedData.lukasgeertsUsed;
+            savedData.emiel70Used = !!savedData.emiel70Used;
             savedData.gems = Math.max(0, Number(savedData.gems) || 0);
             savedData.tokens = Math.max(0, Number(savedData.tokens) || 0);
             savedData.rebirths = Math.max(0, Math.floor(Number(savedData.rebirths) || 0));
@@ -2050,7 +2052,7 @@
         // floors 1-15 stay exactly as they were. Change DIFFICULTY_A / DIFFICULTY_B to retune the whole curve.
         // ============================================================================
         const DIFFICULTY_A = 0.2, DIFFICULTY_B = -3;
-        const CHECKPOINT_EVERY = 10;   // a checkpoint is unlocked after every 10 floors
+        const CHECKPOINT_EVERY = 5;    // checkpoints unlock every 5 floors (5, 10, 15, ...)
         function difficultyRaw(x) { return DIFFICULTY_A * x + DIFFICULTY_B; }               // f(x) = ax + b
         function difficulty(floor) { return Math.max(0, difficultyRaw(floor)); }            // never below 0
 
@@ -4062,7 +4064,7 @@
             renderControlsUI(); updateHudLabels();
         }
 
-        // SECRET CHEAT: type Lukasgeerts during a run to receive 25000 permanent coins once.
+        // SECRET CHEAT: type Lukasgeerts during a run to receive 4000 permanent coins once.
         let lukasgeertsBuffer = '';
         const LUKASGEERTS_CHEAT = 'Lukasgeerts';
         function showCheatMessage(message) {
@@ -4081,19 +4083,40 @@
 
         // SECRET CHEAT: type Lukas2011 during a run to skip 5 floors.
         let secretCheatBuffer = '';
+        let emiel70Buffer = '';
+        const EMIEL70_CHEAT = 'Emiel70';
         const SECRET_CHEAT = 'Lukas2011';
         window.addEventListener('keydown', e => {
             if (listening) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) finishListening(e.code); return; }
             if (gameState.mode === 'PLAYING' && !e.repeat && e.key && e.key.length === 1) {
+                // One-time-per-player floor 70 glitch. The used flag is saved permanently.
+                emiel70Buffer = (emiel70Buffer + e.key).slice(-EMIEL70_CHEAT.length);
+                if (emiel70Buffer.toLowerCase() === EMIEL70_CHEAT.toLowerCase()) {
+                    emiel70Buffer = '';
+                    if (!savedData.emiel70Used) {
+                        savedData.emiel70Used = true;
+                        gameState.floor = 70;
+                        level.generate(gameState.floor, gameState.isDaily);
+                        player.reset(100, 350);
+                        savedData.bestFloor = Math.max(Number(savedData.bestFloor) || 1, 70);
+                        saveGameData();
+                        updateMenuStats();
+                        showCheatMessage('GLITCH ACTIVATED · FLOOR 70');
+                    } else {
+                        showCheatMessage('EMIEL70 GLITCH ALREADY USED');
+                    }
+                    e.preventDefault();
+                    return;
+                }
                 lukasgeertsBuffer = (lukasgeertsBuffer + e.key).slice(-LUKASGEERTS_CHEAT.length);
                 if (lukasgeertsBuffer.toLowerCase() === LUKASGEERTS_CHEAT.toLowerCase()) {
                     lukasgeertsBuffer = '';
                     if (!savedData.lukasgeertsUsed) {
-                        savedData.coins = (Number(savedData.coins) || 0) + 25000;
+                        savedData.coins = (Number(savedData.coins) || 0) + 4000;
                         savedData.lukasgeertsUsed = true;
                         saveGameData();
                         updateMenuStats();
-                        showCheatMessage('+25000 COINS! CHEAT USED');
+                        showCheatMessage('+4000 COINS! CHEAT USED');
                     } else {
                         showCheatMessage('CHEAT ALREADY USED');
                     }
