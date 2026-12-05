@@ -684,6 +684,7 @@
             tokenUpgrades: { killBounty: 0, runStash: 0 },
             lukasgeertsUsed: false,
             emiel70Used: false,
+            emiel76Used: false,
             highScore: 0,
             bestFloor: 1,
             checkpointFloor: 1,
@@ -712,6 +713,7 @@
             savedData.checkpointFloor = Math.max(1, Math.floor(Number(savedData.checkpointFloor) || 1));
             savedData.lukasgeertsUsed = !!savedData.lukasgeertsUsed;
             savedData.emiel70Used = !!savedData.emiel70Used;
+            savedData.emiel76Used = !!savedData.emiel76Used;
             savedData.gems = Math.max(0, Number(savedData.gems) || 0);
             savedData.tokens = Math.max(0, Number(savedData.tokens) || 0);
             savedData.rebirths = Math.max(0, Math.floor(Number(savedData.rebirths) || 0));
@@ -3236,7 +3238,7 @@
                 if (d > r.len) { const k = r.len / d; nx = r.ax + ddx * k; ny = r.ay + ddy * k; }
                 level.moveX(this, nx - cx);
                 level.moveY(this, ny - cy);
-                this.gvx = clamp((this.x + this.width / 2 - cx) * 0.992, -14, 14); 
+                this.gvx = clamp((this.x + this.width / 2 - cx) * 0.992, -14, 14);
                 this.gvy = clamp((this.y + this.height / 2 - cy) * 0.992, -14, 14);
 
                 this.isGrounded = false;
@@ -4084,7 +4086,9 @@
         // SECRET CHEAT: type Lukas2011 during a run to skip 5 floors.
         let secretCheatBuffer = '';
         let emiel70Buffer = '';
+        let emiel76Buffer = '';
         const EMIEL70_CHEAT = 'Emiel70';
+        const EMIEL76_CHEAT = 'Emiel76';
         const SECRET_CHEAT = 'Lukas2011';
         window.addEventListener('keydown', e => {
             if (listening) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) finishListening(e.code); return; }
@@ -4104,6 +4108,29 @@
                         showCheatMessage('GLITCH ACTIVATED · FLOOR 70');
                     } else {
                         showCheatMessage('EMIEL70 GLITCH ALREADY USED');
+                    }
+                    e.preventDefault();
+                    return;
+                }
+                // Separate one-time-per-player floor 76 glitch.
+                emiel76Buffer = (emiel76Buffer + e.key).slice(-EMIEL76_CHEAT.length);
+                if (emiel76Buffer.toLowerCase() === EMIEL76_CHEAT.toLowerCase()) {
+                    emiel76Buffer = '';
+                    if (!savedData.emiel76Used) {
+                        savedData.emiel76Used = true;
+                        // Unlock Floor 75 as a permanent checkpoint when the Floor 76 glitch is used.
+                        savedData.checkpointFloor = Math.max(Number(savedData.checkpointFloor) || 1, 75);
+                        gameState.floor = 76;
+                        gameState.checkpointStart = 75;
+                        level.generate(gameState.floor, gameState.isDaily);
+                        player.reset(100, 350);
+                        savedData.bestFloor = Math.max(Number(savedData.bestFloor) || 1, 76);
+                        saveGameData();
+                        renderCheckpointOptions();
+                        updateMenuStats();
+                        showCheatMessage('GLITCH ACTIVATED · FLOOR 76');
+                    } else {
+                        showCheatMessage('EMIEL76 GLITCH ALREADY USED');
                     }
                     e.preventDefault();
                     return;
