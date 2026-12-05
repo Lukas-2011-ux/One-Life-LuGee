@@ -1,3 +1,8 @@
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -291,7 +296,7 @@
               <button id="btn-checkpoints" class="nav-tile"><i>⌁</i><b>CHECKPOINTS</b><small>Choose starting floor</small></button>
               <button id="btn-settings" class="nav-tile nav-settings"><i>☰</i><b>SETTINGS</b><small>Configure system</small></button>
             </div></section>
-            <footer class="menu-footer flex flex-wrap justify-between gap-2 text-[9px] font-orbitron text-slate-600 tracking-[.22em] py-2"><span>ONELIFE // REBIRTH PROTOCOL</span><span>CHECKPOINT PROTOCOL // EVERY 10 FLOORS</span></footer>
+            <footer class="menu-footer flex flex-wrap justify-between gap-2 text-[9px] font-orbitron text-slate-600 tracking-[.22em] py-2"><span>ONELIFE // REBIRTH PROTOCOL</span><span>CHECKPOINT PROTOCOL // CUSTOM MILESTONES</span></footer>
           </div>
         </div>
 
@@ -303,7 +308,7 @@
           <div class="max-w-5xl mx-auto">
             <div class="flex items-center justify-between mb-5"><div><div class="text-xs tracking-[.3em] text-cyan-300 font-orbitron">RUN PROTOCOL</div><h2 class="text-3xl font-black font-orbitron text-white">SELECT GAME MODE</h2></div><button id="btn-mode-close" class="neon-button px-4 py-2 rounded-lg text-slate-300">BACK</button></div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              <button data-mode="NORMAL" class="mode-card text-left rounded-2xl p-4 border border-cyan-700 bg-cyan-950/40 hover:border-cyan-300"><b class="block font-orbitron text-cyan-200 text-lg">NORMAL</b><span class="text-xs text-slate-300">Balanced run, checkpoints every 5 floors, gets harder after floor 15.</span></button>
+              <button data-mode="NORMAL" class="mode-card text-left rounded-2xl p-4 border border-cyan-700 bg-cyan-950/40 hover:border-cyan-300"><b class="block font-orbitron text-cyan-200 text-lg">NORMAL</b><span class="text-xs text-slate-300">Balanced run, custom milestone checkpoints, gets harder after floor 15.</span></button>
               <button data-mode="HARDCORE" class="mode-card text-left rounded-2xl p-4 border border-red-800 bg-red-950/40 hover:border-red-300"><b class="block font-orbitron text-red-200 text-lg">HARDCORE</b><span class="text-xs text-slate-300">No checkpoint starts and no revive/last-stand safety; separate record.</span></button>
               <button data-mode="ENDLESS" class="mode-card text-left rounded-2xl p-4 border border-violet-800 bg-violet-950/40 hover:border-violet-300"><b class="block font-orbitron text-violet-200 text-lg">ENDLESS</b><span class="text-xs text-slate-300">Push for your longest survival and score; tracked separately.</span></button>
               <button data-mode="TIME_TRIAL" class="mode-card text-left rounded-2xl p-4 border border-amber-800 bg-amber-950/40 hover:border-amber-300"><b class="block font-orbitron text-amber-200 text-lg">TIME TRIAL</b><span class="text-xs text-slate-300">Record run duration and best score independently.</span></button>
@@ -327,7 +332,7 @@
         <div id="modal-checkpoints" class="absolute inset-0 z-[60] glass-panel bg-slate-950/98 flex flex-col p-5 md:p-8 hidden">
           <div class="max-w-3xl mx-auto w-full flex-1 overflow-y-auto">
             <h2 class="text-2xl md:text-3xl font-orbitron font-black text-amber-300 mb-2">CHECKPOINT SELECT</h2>
-            <p class="text-sm text-slate-400 mb-3">Reach and clear milestone floors to unlock starting points. Checkpoints unlock every 10 floors. Normal runs only.</p>
+            <p class="text-sm text-slate-400 mb-3">Reach and clear the listed milestone floors to unlock starting points. After Floor 100, checkpoints unlock every 20 floors. Normal runs only.</p>
             <div id="checkpoint-options" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
             <button id="btn-close-checkpoints" class="mt-5 w-full neon-button py-3 rounded-xl font-orbitron font-bold text-slate-200">BACK TO MENU</button>
           </div>
@@ -705,12 +710,29 @@
             controls: null
         };
 
+        const CHECKPOINT_MILESTONES = [6, 11, 16, 26, 36, 46, 56, 66, 81, 100];
+        function isCheckpointMilestone(floor) {
+            return CHECKPOINT_MILESTONES.includes(floor) || (floor >= 120 && (floor - 100) % 20 === 0);
+        }
+        function checkpointMilestonesThrough(maxFloor) {
+            const floors = CHECKPOINT_MILESTONES.filter(f => f <= maxFloor);
+            for (let f = 120; f <= maxFloor; f += 20) floors.push(f);
+            return floors;
+        }
+
         function loadSavedData() {
             const raw = localStorage.getItem(STORAGE_KEY);
             if (raw) {
                 try { savedData = { ...savedData, ...JSON.parse(raw) }; } catch (e) { }
             }
             savedData.checkpointFloor = Math.max(1, Math.floor(Number(savedData.checkpointFloor) || 1));
+            // Migrate older saves to the custom checkpoint schedule.
+            if (!Array.isArray(savedData.checkpointFloors)) {
+                savedData.checkpointFloors = checkpointMilestonesThrough(savedData.checkpointFloor);
+                if (savedData.checkpointFloor >= 75) savedData.checkpointFloors.push(75);
+            } else {
+                savedData.checkpointFloors = [...new Set(savedData.checkpointFloors.map(Number).filter(f => isCheckpointMilestone(f) || f === 75))];
+            }
             savedData.lukasgeertsUsed = !!savedData.lukasgeertsUsed;
             savedData.emiel70Used = !!savedData.emiel70Used;
             savedData.emiel76Used = !!savedData.emiel76Used;
@@ -2054,7 +2076,6 @@
         // floors 1-15 stay exactly as they were. Change DIFFICULTY_A / DIFFICULTY_B to retune the whole curve.
         // ============================================================================
         const DIFFICULTY_A = 0.2, DIFFICULTY_B = -3;
-        const CHECKPOINT_EVERY = 5;    // checkpoints unlock every 5 floors (5, 10, 15, ...)
         function difficultyRaw(x) { return DIFFICULTY_A * x + DIFFICULTY_B; }               // f(x) = ax + b
         function difficulty(floor) { return Math.max(0, difficultyRaw(floor)); }            // never below 0
 
@@ -4120,6 +4141,8 @@
                         savedData.emiel76Used = true;
                         // Unlock Floor 75 as a permanent checkpoint when the Floor 76 glitch is used.
                         savedData.checkpointFloor = Math.max(Number(savedData.checkpointFloor) || 1, 75);
+                        savedData.checkpointFloors = Array.isArray(savedData.checkpointFloors) ? savedData.checkpointFloors : [];
+                        if (!savedData.checkpointFloors.includes(75)) savedData.checkpointFloors.push(75);
                         gameState.floor = 76;
                         gameState.checkpointStart = 75;
                         level.generate(gameState.floor, gameState.isDaily);
@@ -4226,11 +4249,9 @@
           host.querySelectorAll('[data-hud-toggle]').forEach(input => input.addEventListener('change', () => { hudPrefs[input.dataset.hudToggle] = input.checked; localStorage.setItem(HUD_PREF_KEY, JSON.stringify(hudPrefs)); applyHudPreferences(); }));
         }
         let selectedStartFloor = Math.max(1, Number(localStorage.getItem('onelife_start_floor') || 1));
-        function unlockedCheckpointFloor() { return Math.max(1, Math.floor((savedData.checkpointFloor || 1) / CHECKPOINT_EVERY) * CHECKPOINT_EVERY); }
         function renderCheckpointOptions() {
           const host = document.getElementById('checkpoint-options'); if (!host) return;
-          const unlocked = unlockedCheckpointFloor(); const opts = [1];
-          for (let f=CHECKPOINT_EVERY; f<=unlocked; f+=CHECKPOINT_EVERY) opts.push(f);
+          const opts = [1, ...[...(savedData.checkpointFloors || [])].sort((a,b) => a-b)];
           if (!opts.includes(selectedStartFloor)) selectedStartFloor = 1;
           host.innerHTML = opts.map(f => `<button data-start-floor="${f}" class="p-4 rounded-xl border ${selectedStartFloor===f?'border-cyan-400 bg-cyan-950/70 text-cyan-200':'border-slate-700 bg-slate-900/70 text-slate-300'} font-orbitron font-bold text-left"><span class="block text-lg">FLOOR ${f}</span><span class="text-[10px] opacity-70">${f===1?'Full run':'Checkpoint unlocked'}</span>${selectedStartFloor===f?'<span class="block text-[10px] mt-1 text-cyan-300">SELECTED ✓</span>':''}</button>`).join('');
           host.querySelectorAll('[data-start-floor]').forEach(btn => btn.addEventListener('click', () => { selectedStartFloor = Number(btn.dataset.startFloor); localStorage.setItem('onelife_start_floor', String(selectedStartFloor)); renderCheckpointOptions(); }));
@@ -4276,7 +4297,17 @@
             grantXP(50 + Math.min(150, gameState.floor * 10), `FLOOR ${gameState.floor} SURVIVED`);
             fxPortal();
             gameState.floor++;
-                if (gameState.floor % CHECKPOINT_EVERY === 1 && gameState.floor > CHECKPOINT_EVERY) { savedData.checkpointFloor = Math.max(savedData.checkpointFloor || 1, gameState.floor - 1); showCheatMessage(`CHECKPOINT UNLOCKED · FLOOR ${gameState.floor - 1}`); saveGameData(); renderCheckpointOptions(); }
+                const clearedFloor = gameState.floor - 1;
+                if (isCheckpointMilestone(clearedFloor)) {
+                    savedData.checkpointFloors = Array.isArray(savedData.checkpointFloors) ? savedData.checkpointFloors : [];
+                    if (!savedData.checkpointFloors.includes(clearedFloor)) {
+                        savedData.checkpointFloors.push(clearedFloor);
+                        savedData.checkpointFloor = Math.max(Number(savedData.checkpointFloor) || 1, clearedFloor);
+                        showCheatMessage(`CHECKPOINT UNLOCKED · FLOOR ${clearedFloor}`);
+                        saveGameData();
+                        renderCheckpointOptions();
+                    }
+                }
                 if (difficulty(gameState.floor) > 0 && difficulty(gameState.floor - 1) === 0) showCheatMessage('DIFFICULTY RISES FROM HERE · FLOOR ' + gameState.floor);
                 if (gameState.floor % 3 === 0) savedData.tokens = (savedData.tokens || 0) + upgradeLevel('tokenFloor');
                 if (gameState.floor % 5 === 0) gameState.coinsRun += upgradeLevel('coinFloor') * 2;
@@ -4652,6 +4683,7 @@
             savedData.activeWeapon = null;
             savedData.bestFloor = 1;
             savedData.checkpointFloor = 1;
+            savedData.checkpointFloors = [];
             selectedStartFloor = 1; localStorage.setItem('onelife_start_floor','1');
             if (next === 1 && !savedData.rebirthUnlocks.includes('ascendant')) savedData.rebirthUnlocks.push('ascendant');
             if (next === 3 && !savedData.rebirthUnlocks.includes('eternal-spark')) savedData.rebirthUnlocks.push('eternal-spark');
@@ -5428,3 +5460,8 @@
     </script>
 </body>
 </html>
+
+
+
+
+Er wordt een antwoord gegenereerd
