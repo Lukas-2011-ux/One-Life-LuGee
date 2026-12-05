@@ -3236,7 +3236,7 @@
                 if (d > r.len) { const k = r.len / d; nx = r.ax + ddx * k; ny = r.ay + ddy * k; }
                 level.moveX(this, nx - cx);
                 level.moveY(this, ny - cy);
-                this.gvx = clamp((this.x + this.width / 2 - cx) * 0.992, -14, 14);
+                this.gvx = clamp((this.x + this.width / 2 - cx) * 0.992, -14, 14); 
                 this.gvy = clamp((this.y + this.height / 2 - cy) * 0.992, -14, 14);
 
                 this.isGrounded = false;
