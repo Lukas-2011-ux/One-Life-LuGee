@@ -1,27 +1,3 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -904,7 +880,7 @@
         function upgradeScale(id, perLevel, cap = Infinity) { return 1 + Math.min(cap, upgradeLevel(id)) * perLevel; }
 
         // SKINS DEFINITION (geladen uit een map)
-        const SKIN_FOLDER = 'Skins/';   // Thomas staat in Skins/Thomas/ met eigen animatieframes.
+        const SKIN_FOLDER = 'Skins/';   // Thomas-frames staan direct in de Skins-map.
         const IMAGE_EXT = /\.(png|jpe?g|gif|webp|svg)$/i;
 
         // Neon Blue blijft altijd bestaan als gratis standaardskin
@@ -992,7 +968,7 @@
                 console.error('ONE LIFE: failed to load bundled skins:', error);
                 skinsStatus = 'Could not load the built-in skins. Make sure the Skins folder is uploaded beside LukasRunner.html.';
             }
-            // Thomas is stored in his own subfolder: Skins/Thomas/.
+            // Thomas-frames worden direct uit de Skins-map geladen.
             addThomasSkin();
             grantLevelRewards();
         }
@@ -1000,7 +976,7 @@
         let skinsStatus = '';
 
         function addThomasSkin() {
-            const base = SKIN_FOLDER + 'Thomas/';
+            const base = SKIN_FOLDER;
             const files = {
                 idle: ['thomas_idle.png'],
                 walk: ['thomas_walk_1.png', 'thomas_walk_2.png'],
@@ -5205,53 +5181,3 @@
     </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Nog bezig met genereren 
