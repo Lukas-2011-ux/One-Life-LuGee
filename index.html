@@ -3,6 +3,25 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -296,7 +315,7 @@
               <button id="btn-checkpoints" class="nav-tile"><i>⌁</i><b>CHECKPOINTS</b><small>Choose starting floor</small></button>
               <button id="btn-settings" class="nav-tile nav-settings"><i>☰</i><b>SETTINGS</b><small>Configure system</small></button>
             </div></section>
-            <footer class="menu-footer flex flex-wrap justify-between gap-2 text-[9px] font-orbitron text-slate-600 tracking-[.22em] py-2"><span>ONELIFE // REBIRTH PROTOCOL</span><span>CHECKPOINT PROTOCOL // CUSTOM MILESTONES</span></footer>
+            <footer class="menu-footer flex flex-wrap justify-between gap-2 text-[9px] font-orbitron text-slate-600 tracking-[.22em] py-2"><span>ONELIFE // REBIRTH PROTOCOL</span><span>CHECKPOINT PROTOCOL // EVERY 5 FLOORS</span></footer>
           </div>
         </div>
 
@@ -308,7 +327,7 @@
           <div class="max-w-5xl mx-auto">
             <div class="flex items-center justify-between mb-5"><div><div class="text-xs tracking-[.3em] text-cyan-300 font-orbitron">RUN PROTOCOL</div><h2 class="text-3xl font-black font-orbitron text-white">SELECT GAME MODE</h2></div><button id="btn-mode-close" class="neon-button px-4 py-2 rounded-lg text-slate-300">BACK</button></div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              <button data-mode="NORMAL" class="mode-card text-left rounded-2xl p-4 border border-cyan-700 bg-cyan-950/40 hover:border-cyan-300"><b class="block font-orbitron text-cyan-200 text-lg">NORMAL</b><span class="text-xs text-slate-300">Balanced run, custom milestone checkpoints, gets harder after floor 15.</span></button>
+              <button data-mode="NORMAL" class="mode-card text-left rounded-2xl p-4 border border-cyan-700 bg-cyan-950/40 hover:border-cyan-300"><b class="block font-orbitron text-cyan-200 text-lg">NORMAL</b><span class="text-xs text-slate-300">Balanced run, checkpoints every 5 floors, standard rewards.</span></button>
               <button data-mode="HARDCORE" class="mode-card text-left rounded-2xl p-4 border border-red-800 bg-red-950/40 hover:border-red-300"><b class="block font-orbitron text-red-200 text-lg">HARDCORE</b><span class="text-xs text-slate-300">No checkpoint starts and no revive/last-stand safety; separate record.</span></button>
               <button data-mode="ENDLESS" class="mode-card text-left rounded-2xl p-4 border border-violet-800 bg-violet-950/40 hover:border-violet-300"><b class="block font-orbitron text-violet-200 text-lg">ENDLESS</b><span class="text-xs text-slate-300">Push for your longest survival and score; tracked separately.</span></button>
               <button data-mode="TIME_TRIAL" class="mode-card text-left rounded-2xl p-4 border border-amber-800 bg-amber-950/40 hover:border-amber-300"><b class="block font-orbitron text-amber-200 text-lg">TIME TRIAL</b><span class="text-xs text-slate-300">Record run duration and best score independently.</span></button>
@@ -332,7 +351,7 @@
         <div id="modal-checkpoints" class="absolute inset-0 z-[60] glass-panel bg-slate-950/98 flex flex-col p-5 md:p-8 hidden">
           <div class="max-w-3xl mx-auto w-full flex-1 overflow-y-auto">
             <h2 class="text-2xl md:text-3xl font-orbitron font-black text-amber-300 mb-2">CHECKPOINT SELECT</h2>
-            <p class="text-sm text-slate-400 mb-3">Reach and clear the listed milestone floors to unlock starting points. After Floor 100, checkpoints unlock every 20 floors. Normal runs only.</p>
+            <p class="text-sm text-slate-400 mb-3">Reach and clear milestone floors to unlock starting points. Checkpoints unlock every 5 floors. Normal runs only.</p>
             <div id="checkpoint-options" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
             <button id="btn-close-checkpoints" class="mt-5 w-full neon-button py-3 rounded-xl font-orbitron font-bold text-slate-200">BACK TO MENU</button>
           </div>
@@ -483,7 +502,7 @@
         <!-- BESTIARY MODAL -->
         <div id="modal-bestiary" class="absolute inset-0 z-40 glass-panel bg-slate-950/98 flex flex-col p-6 hidden">
             <h2 class="text-2xl font-orbitron font-black text-rose-400 mb-1">BESTIARY</h2>
-            <div class="text-[11px] text-slate-400 mb-4 font-orbitron">Dash, slide or ground-pound (2 nearest enemies) to destroy them; the shield only blocks. Tier pips above an enemy show its difficulty.</div>
+            <div class="text-[11px] text-slate-400 mb-4 font-orbitron">Dash, slide, shield or ground-pound enemies to destroy them. Tier pips above an enemy show its difficulty.</div>
             <div id="bestiary-list" class="flex-1 overflow-y-auto space-y-3 pr-2"></div>
             <button id="btn-close-bestiary" class="mt-4 neon-button py-3 rounded-xl font-orbitron font-bold text-slate-200">BACK TO MENU</button>
         </div>
@@ -543,7 +562,7 @@
                         <div>GROUND POUND:</div><div class="text-cyan-400">DOWN in the air (shockwave)</div>
                         <div>GRAPPLE:</div><div class="text-cyan-400">Near a glowing ring above you</div>
                         <div>DIRECTIONAL DASH:</div><div class="text-cyan-400">DASH + DASH UP / DOWN</div>
-                        <div>SHIELD:</div><div class="text-cyan-400">Blocks 3 hits (health), limited uses per floor (upgradeable). It blocks, it never kills</div>
+                        <div>SHIELD:</div><div class="text-cyan-400">Blocks bullets, blasts and contact</div>
                     </div>
                 </div>
             </div>
@@ -688,8 +707,6 @@
             gemUpgrades: { coinBonus: 0 },
             tokenUpgrades: { killBounty: 0, runStash: 0 },
             lukasgeertsUsed: false,
-            emiel70Used: false,
-            emiel76Used: false,
             highScore: 0,
             bestFloor: 1,
             checkpointFloor: 1,
@@ -698,7 +715,7 @@
             musicVolume: 25,
             sfxVolume: 70,
             bloomEnabled: true,
-            upgrades: {"speed": 0, "jumpPower": 0, "airControl": 0, "dashPower": 0, "dashDuration": 0, "dashCd": 0, "slidePower": 0, "slideDuration": 0, "wallRun": 0, "grapple": 0, "shieldDuration": 0, "shieldCooldown": 0, "hitbox": 0, "startShield": 0, "fallGuard": 0, "hazardRead": 0, "shieldReserve": 0, "shieldCharges": 0, "doubleJump": 0, "airDash": 0, "coyote": 0, "jumpBuffer": 0, "wallJump": 0, "slamCooldown": 0, "grappleControl": 0, "abilityStart": 0, "weaponDamage": 0, "weaponSpeed": 0, "weaponCooldown": 0, "weaponRange": 0, "weaponPierce": 0, "weaponBurst": 0, "weaponAmmo": 0, "coinMagnet": 0, "coinMultiplier": 0, "coinFloor": 0, "killBounty": 0, "tokenFloor": 0, "gemChance": 0, "runStash": 0, "scoreMultiplier": 0, "scoreKill": 0, "scoreCoin": 0, "scoreFloor": 0, "xpRun": 0, "xpKill": 0, "revive": 0, "voidRescue": 0, "startCoins": 0, "eventWarning": 0, "lastStand": 0},
+            upgrades: {"speed": 0, "jumpPower": 0, "airControl": 0, "dashPower": 0, "dashDuration": 0, "dashCd": 0, "slidePower": 0, "slideDuration": 0, "wallRun": 0, "grapple": 0, "shieldDuration": 0, "shieldCooldown": 0, "hitbox": 0, "startShield": 0, "fallGuard": 0, "hazardRead": 0, "shieldReserve": 0, "doubleJump": 0, "airDash": 0, "coyote": 0, "jumpBuffer": 0, "wallJump": 0, "slamCooldown": 0, "grappleControl": 0, "abilityStart": 0, "weaponDamage": 0, "weaponSpeed": 0, "weaponCooldown": 0, "weaponRange": 0, "weaponPierce": 0, "weaponBurst": 0, "weaponAmmo": 0, "coinMagnet": 0, "coinMultiplier": 0, "coinFloor": 0, "killBounty": 0, "tokenFloor": 0, "gemChance": 0, "runStash": 0, "scoreMultiplier": 0, "scoreKill": 0, "scoreCoin": 0, "scoreFloor": 0, "xpRun": 0, "xpKill": 0, "revive": 0, "voidRescue": 0, "startCoins": 0, "eventWarning": 0, "lastStand": 0},
             unlockedSkins: ['neon'],
             unlockedWeapons: [], activeWeapon: null,
             activeSkin: 'neon',
@@ -710,38 +727,19 @@
             controls: null
         };
 
-        const CHECKPOINT_MILESTONES = [6, 11, 16, 26, 36, 46, 56, 66, 81, 100];
-        function isCheckpointMilestone(floor) {
-            return CHECKPOINT_MILESTONES.includes(floor) || (floor >= 120 && (floor - 100) % 20 === 0);
-        }
-        function checkpointMilestonesThrough(maxFloor) {
-            const floors = CHECKPOINT_MILESTONES.filter(f => f <= maxFloor);
-            for (let f = 120; f <= maxFloor; f += 20) floors.push(f);
-            return floors;
-        }
-
         function loadSavedData() {
             const raw = localStorage.getItem(STORAGE_KEY);
             if (raw) {
                 try { savedData = { ...savedData, ...JSON.parse(raw) }; } catch (e) { }
             }
             savedData.checkpointFloor = Math.max(1, Math.floor(Number(savedData.checkpointFloor) || 1));
-            // Migrate older saves to the custom checkpoint schedule.
-            if (!Array.isArray(savedData.checkpointFloors)) {
-                savedData.checkpointFloors = checkpointMilestonesThrough(savedData.checkpointFloor);
-                if (savedData.checkpointFloor >= 75) savedData.checkpointFloors.push(75);
-            } else {
-                savedData.checkpointFloors = [...new Set(savedData.checkpointFloors.map(Number).filter(f => isCheckpointMilestone(f) || f === 75))];
-            }
             savedData.lukasgeertsUsed = !!savedData.lukasgeertsUsed;
-            savedData.emiel70Used = !!savedData.emiel70Used;
-            savedData.emiel76Used = !!savedData.emiel76Used;
             savedData.gems = Math.max(0, Number(savedData.gems) || 0);
             savedData.tokens = Math.max(0, Number(savedData.tokens) || 0);
             savedData.rebirths = Math.max(0, Math.floor(Number(savedData.rebirths) || 0));
             savedData.rebirthUnlocks = Array.isArray(savedData.rebirthUnlocks) ? savedData.rebirthUnlocks : [];
             savedData.gemUpgrades = { coinBonus: 0, ...(savedData.gemUpgrades || {}) };
-            savedData.upgrades = { ...{"speed": 0, "jumpPower": 0, "airControl": 0, "dashPower": 0, "dashDuration": 0, "dashCd": 0, "slidePower": 0, "slideDuration": 0, "wallRun": 0, "grapple": 0, "shieldDuration": 0, "shieldCooldown": 0, "hitbox": 0, "startShield": 0, "fallGuard": 0, "hazardRead": 0, "shieldReserve": 0, "shieldCharges": 0, "doubleJump": 0, "airDash": 0, "coyote": 0, "jumpBuffer": 0, "wallJump": 0, "slamCooldown": 0, "grappleControl": 0, "abilityStart": 0, "weaponDamage": 0, "weaponSpeed": 0, "weaponCooldown": 0, "weaponRange": 0, "weaponPierce": 0, "weaponBurst": 0, "weaponAmmo": 0, "coinMagnet": 0, "coinMultiplier": 0, "coinFloor": 0, "killBounty": 0, "tokenFloor": 0, "gemChance": 0, "runStash": 0, "scoreMultiplier": 0, "scoreKill": 0, "scoreCoin": 0, "scoreFloor": 0, "xpRun": 0, "xpKill": 0, "revive": 0, "voidRescue": 0, "startCoins": 0, "eventWarning": 0, "lastStand": 0}, ...(savedData.upgrades || {}) };
+            savedData.upgrades = { ...{"speed": 0, "jumpPower": 0, "airControl": 0, "dashPower": 0, "dashDuration": 0, "dashCd": 0, "slidePower": 0, "slideDuration": 0, "wallRun": 0, "grapple": 0, "shieldDuration": 0, "shieldCooldown": 0, "hitbox": 0, "startShield": 0, "fallGuard": 0, "hazardRead": 0, "shieldReserve": 0, "doubleJump": 0, "airDash": 0, "coyote": 0, "jumpBuffer": 0, "wallJump": 0, "slamCooldown": 0, "grappleControl": 0, "abilityStart": 0, "weaponDamage": 0, "weaponSpeed": 0, "weaponCooldown": 0, "weaponRange": 0, "weaponPierce": 0, "weaponBurst": 0, "weaponAmmo": 0, "coinMagnet": 0, "coinMultiplier": 0, "coinFloor": 0, "killBounty": 0, "tokenFloor": 0, "gemChance": 0, "runStash": 0, "scoreMultiplier": 0, "scoreKill": 0, "scoreCoin": 0, "scoreFloor": 0, "xpRun": 0, "xpKill": 0, "revive": 0, "voidRescue": 0, "startCoins": 0, "eventWarning": 0, "lastStand": 0}, ...(savedData.upgrades || {}) };
             savedData.tokenUpgrades = { killBounty: 0, runStash: 0, ...(savedData.tokenUpgrades || {}) };
             savedData.unlockedWeapons = Array.isArray(savedData.unlockedWeapons) ? savedData.unlockedWeapons : [];
             savedData.activeWeapon = savedData.activeWeapon || null;
@@ -866,8 +864,7 @@
             { id: "startShield", name: "Opening Ward", category: "Defence", desc: "Begin each run with a brief shield.", max: 3, costBase: 300, costMult: 2.0 },
             { id: "fallGuard", name: "Impact Padding", category: "Defence", desc: "Maximum fall speed is reduced by 3% per level.", max: 4, costBase: 160, costMult: 1.65 },
             { id: "hazardRead", name: "Threat Scanner", category: "Defence", desc: "Hazard collision margins shrink by 2px per level.", max: 3, costBase: 190, costMult: 1.7 },
-            { id: "shieldCharges", name: "Aegis Charges", category: "Defence", desc: "+1 shield use per floor per level (1 use per floor at level 0, up to 3 at max).", max: 2, costBase: 400, costMult: 2.4 },
-            { id: "shieldReserve", name: "Aegis Reserve", category: "Defence", desc: "+1 shield health per level (base shield health is 3).", max: 2, costBase: 450, costMult: 2.2 },
+            { id: "shieldReserve", name: "Aegis Reserve", category: "Defence", desc: "Adds one extra shield activation per run.", max: 2, costBase: 450, costMult: 2.2 },
             { id: "doubleJump", name: "Air Jump Unlock", category: "Abilities", desc: "Unlock a mid-air jump. Levels 2-3 add 8% mid-air jump force each.", max: 3, costBase: 160, costMult: 1.8 },
             { id: "airDash", name: "Extra Air Dash", category: "Abilities", desc: "+1 air dash charge per level.", max: 3, costBase: 180, costMult: 1.8 },
             { id: "coyote", name: "Coyote Instinct", category: "Abilities", desc: "Jump grace window +3 frames per level after leaving a ledge.", max: 5, costBase: 85, costMult: 1.5 },
@@ -907,7 +904,7 @@
         function upgradeScale(id, perLevel, cap = Infinity) { return 1 + Math.min(cap, upgradeLevel(id)) * perLevel; }
 
         // SKINS DEFINITION (geladen uit een map)
-        const SKIN_FOLDER = 'Skins/';   // <-- pas aan naar de naam van jouw map
+        const SKIN_FOLDER = 'Skins/';   // Thomas staat in Skins/Thomas/ met eigen animatieframes.
         const IMAGE_EXT = /\.(png|jpe?g|gif|webp|svg)$/i;
 
         // Neon Blue blijft altijd bestaan als gratis standaardskin
@@ -995,10 +992,39 @@
                 console.error('ONE LIFE: failed to load bundled skins:', error);
                 skinsStatus = 'Could not load the built-in skins. Make sure the Skins folder is uploaded beside LukasRunner.html.';
             }
+            // Thomas is stored in his own subfolder: Skins/Thomas/.
+            addThomasSkin();
             grantLevelRewards();
         }
 
         let skinsStatus = '';
+
+        function addThomasSkin() {
+            const base = SKIN_FOLDER + 'Thomas/';
+            const files = {
+                idle: ['thomas_idle.png'],
+                walk: ['thomas_walk_1.png', 'thomas_walk_2.png'],
+                run: ['thomas_walk_2.png', 'thomas_run.png'],
+                jump: ['thomas_jump.png'],
+                doubleJump: ['thomas_double_jump.png'],
+                dash: ['thomas_dash.png'],
+                land: ['thomas_land.png']
+            };
+            const images = {};
+            Object.keys(files).forEach(name => {
+                images[name] = files[name].map(file => {
+                    const img = new Image();
+                    img.src = base + file;
+                    return img;
+                });
+            });
+            const idle = images.idle[0];
+            SKINS.thomas = {
+                name: 'Thomas', color: '#d52a20', trail: '#f4c542', cost: 1500,
+                rewardFloor: null, image: idle, src: base + 'thomas_idle.png',
+                animationFrames: images, isAnimated: true
+            };
+        }
 
         function addSkin(file, src) {
             const info = parseSkinFile(file);
@@ -1973,9 +1999,29 @@
             else if (p.isGrounded && Math.abs(p.vx + p.kick) > 1.2) { bob = Math.abs(Math.sin(t * 20)) * 2; tilt = clamp((p.vx + p.kick) / 9, -1, 1) * 0.07; }
 
             g.save(); g.translate(cx, bottom - bob - pivot); g.rotate(tilt); g.translate(0, pivot); g.scale(sxs, sys);
-            const img = skin.image;
+            let img = skin.image;
+            if (skin.animationFrames) {
+                let anim = 'idle', fps = 1;
+                if (p.isDashing || p.isSliding) { anim = 'dash'; }
+                else if (p.landT > 0) { anim = 'land'; }
+                else if (!p.isGrounded) {
+                    anim = (savedData.upgrades.doubleJump > 0 && p.canDoubleJump === false && p.vy < -1)
+                        ? 'doubleJump' : (p.vy < 0 ? 'jump' : 'doubleJump');
+                } else if (p.isWallRunning || p.isWallSliding) { anim = 'run'; fps = 9; }
+                else {
+                    const speed = Math.abs((p.vx || 0) + (p.kick || 0));
+                    if (speed > 5.2) { anim = 'run'; fps = 12; }
+                    else if (speed > 1.2) { anim = 'walk'; fps = 8; }
+                }
+                const seq = skin.animationFrames[anim] || skin.animationFrames.idle;
+                if (seq && seq.length) {
+                    const frameIndex = seq.length > 1 ? Math.floor(NOW * fps) % seq.length : 0;
+                    const candidate = seq[frameIndex];
+                    if (candidate && candidate.complete && candidate.naturalWidth) img = candidate;
+                }
+            }
             if (img && img.complete && img.naturalWidth) {
-                const SKIN_SCALE = savedData.activeSkin === 'dark_louis' ? 4.15 : (savedData.activeSkin === 'extreme_finguin' ? 2.65 : 2.2);
+                const SKIN_SCALE = savedData.activeSkin === 'dark_louis' ? 4.15 : (savedData.activeSkin === 'extreme_finguin' ? 2.65 : (savedData.activeSkin === 'thomas' ? 2.35 : 2.2));
                 const dh = p.height * SKIN_SCALE;
                 const dw = dh * (img.naturalWidth / img.naturalHeight);
                 if (p.facing === -1) g.scale(-1, 1);
@@ -2013,7 +2059,6 @@
             // schild
             if (p.shieldActive && !(p.shieldTimer < 45 && ((p.shieldTimer >> 2) & 1))) {
                 const cy2 = p.y + p.height / 2, R = 30;
-                if (p.shieldMaxHp) { const mh = p.shieldMaxHp(); for (let i = 0; i < mh; i++) { g.fillStyle = i < p.shieldHp ? '#22d3ee' : 'rgba(255,255,255,0.22)'; g.fillRect(cx - mh * 4 + i * 8 + 1, p.y - 16, 6, 3); } }
                 const sg = g.createRadialGradient(cx, cy2, R * 0.4, cx, cy2, R);
                 sg.addColorStop(0, 'rgba(34,211,238,0)'); sg.addColorStop(1, 'rgba(34,211,238,0.3)');
                 g.fillStyle = sg; g.beginPath(); g.arc(cx, cy2, R, 0, 6.283); g.fill();
@@ -2069,16 +2114,6 @@
             1: { name: 'GRUNT', color: '#4ade80' }, 2: { name: 'SOLDIER', color: '#facc15' },
             3: { name: 'HEAVY', color: '#fb923c' }, 4: { name: 'ELITE', color: '#e879f9' }
         };
-        // ============================================================================
-        // DIFFICULTY FUNCTION:  f(x) = a*x + b      (x = floor, f(x) = difficulty)
-        // With a = 0.2 and b = -3 the difficulty is 0 up to floor 15 (the first checkpoint) and then climbs
-        // by 0.2 per floor: floor 20 -> 1.0, floor 30 -> 3.0, floor 45 -> 6.0. Values below 0 are clamped to 0, so
-        // floors 1-15 stay exactly as they were. Change DIFFICULTY_A / DIFFICULTY_B to retune the whole curve.
-        // ============================================================================
-        const DIFFICULTY_A = 0.2, DIFFICULTY_B = -3;
-        function difficultyRaw(x) { return DIFFICULTY_A * x + DIFFICULTY_B; }               // f(x) = ax + b
-        function difficulty(floor) { return Math.max(0, difficultyRaw(floor)); }            // never below 0
-
         // place: ground (walks a platform) | air (hovers above platform) | gap (floats between platforms)
         const ENEMY_TYPES = {
             crawler: { name: 'Crawler', cat: 'Ground', tier: 1, hp: 1, w: 22, h: 22, speed: 2.0, place: 'ground', minFloor: 2, weight: 10, score: 100, col: '#9f1d2c', acc: '#ff4d6d', desc: 'Patrols its platform. Predictable and slow to react.' },
@@ -2095,11 +2130,7 @@
             bomber: { name: 'Bomber', cat: 'Exploding', tier: 2, hp: 1, w: 24, h: 24, speed: 1.2, place: 'ground', minFloor: 4, weight: 5, score: 240, explodes: true, blast: 95, col: '#1f2937', acc: '#ef4444', desc: 'Rushes you and lights its fuse. Big blast; kill it first for a safe pop.' },
             mine: { name: 'Proximity Mine', cat: 'Exploding', tier: 1, hp: 1, w: 20, h: 20, speed: 0, place: 'gap', minFloor: 3, weight: 5, score: 140, explodes: true, blast: 88, col: '#365314', acc: '#a3e635', desc: 'Floats in gaps. Arms when you get close, then detonates.' },
             warden: { name: 'Warden', cat: 'Elite', tier: 4, hp: 5, w: 36, h: 48, speed: 1.1, place: 'ground', minFloor: 6, weight: 0, score: 1200, minW: 110, elite: true, col: '#581c87', acc: '#e879f9', desc: 'Elite. Cycles charge, 8-way bullet burst and shockwave stomp. Enrages at low health.' },
-            wraith: { name: 'Wraith', cat: 'Elite', tier: 4, hp: 4, w: 26, h: 34, speed: 0.6, place: 'air', minFloor: 9, weight: 0, score: 1400, elite: true, col: '#1e1b4b', acc: '#818cf8', desc: 'Elite. Phases out, teleports next to you and fires curving bolts.' },
-            // ---- new monsters (every monster has its own fixed health) ----
-            vaulter: { name: 'Vaulter', cat: 'Chaser', tier: 3, hp: 3, w: 24, h: 28, speed: 1.0, place: 'ground', minFloor: 6, weight: 3, score: 420, minW: 120, col: '#7c2d12', acc: '#fb7185', desc: 'Hunts you across the level: leaps over gaps and hops from platform to platform in huge arcs until it reaches you. 3 HP.' },
-            spitter: { name: 'Spitter', cat: 'Ranged', tier: 2, hp: 2, w: 26, h: 24, speed: 0, place: 'ground', minFloor: 9, weight: 3, score: 300, col: '#3f6212', acc: '#bef264', desc: 'Lobs slow arcing acid globs that land where you were standing. Keep moving. 2 HP.' },
-            hive: { name: 'Hive Mother', cat: 'Flying', tier: 3, hp: 4, w: 34, h: 26, speed: 0.7, place: 'air', minFloor: 16, weight: 2, score: 600, col: '#4a044e', acc: '#f0abfc', desc: 'Floating nest that keeps releasing Drones while you are near. Kill the nest first. 4 HP.' }
+            wraith: { name: 'Wraith', cat: 'Elite', tier: 4, hp: 4, w: 26, h: 34, speed: 0.6, place: 'air', minFloor: 9, weight: 0, score: 1400, elite: true, col: '#1e1b4b', acc: '#818cf8', desc: 'Elite. Phases out, teleports next to you and fires curving bolts.' }
         };
         const ENEMY_ORDER = Object.keys(ENEMY_TYPES);
 
@@ -2326,144 +2357,7 @@
                     }
                     break;
                 }
-
-                case 'vaulter': updateVaulter(e, L, P, dx, dy, dist, sgn); break;
-
-                case 'spitter':
-                    e.aimA = Math.atan2(dy, dx); e.vx = sgn;
-                    if (e.st === 'idle') {
-                        if (e.cd > 0) e.cd--; else if (dist < 520 && Math.abs(dy) < 420) { e.st = 'wind'; e.t = 0; }
-                    } else {
-                        e.tele = e.t / 30;
-                        if (e.t >= 30) {   // lob: choose the flight time so the glob lands on the player's current position
-                            const G = 0.16, T = clamp(Math.abs(dx) / 4.2, 34, 80);
-                            const vx = dx / T, vy = (dy - 0.5 * G * T * T) / T;
-                            L.projectiles.push({ kind: 'bolt', x: cx, y: e.y + 4, vx: vx, vy: vy, r: 6, col: d.acc, life: 220, home: 0, src: d.name, speed: Math.hypot(vx, vy), g: G });
-                            fxBurst(cx, e.y + 4, 6, d.acc, 3, 12, 2.4, 0.05); audio.playHit(); e.st = 'idle'; e.cd = 150;
-                        }
-                    }
-                    break;
-
-                case 'hive':
-                    e.x = e.baseX + Math.sin(e.ph * 0.5) * 70; e.y = e.baseY + Math.sin(e.ph * 1.1) * 12; e.vx = Math.cos(e.ph * 0.5) >= 0 ? 1 : -1;
-                    e.kids = (e.kids || []).filter(k => !k.dead);
-                    if (e.cd > 0) e.cd--;
-                    else if (dist < 560 && e.kids.length < 2) { e.st = 'wind'; e.t = 0; e.cd = 170; }
-                    if (e.st === 'wind') {
-                        e.tele = e.t / 30;
-                        if (e.t >= 30) {
-                            const k = makeEnemy('drone', cx - 12, cy + 14, null, sp); k.minX = e.baseX - 130; k.maxX = e.baseX + 130; k.baseY = cy + 22; k.spawned = true;
-                            fxBurst(cx, cy + 10, 8, d.acc, 3, 14, 2.4, 0.05); fxRing(cx, cy + 10, 34, d.acc);
-                            L.enemies.push(k); e.kids.push(k); e.st = 'idle';
-                        }
-                    }
-                    break;
             }
-        }
-
-        // ---------------------------------------------------------------------------
-        // VAULTER: a hunter that jumps from platform to platform to reach the player.
-        // States: idle (walks / waits on the ground) -> crouch (telegraph) -> air (ballistic arc) -> land
-        // ---------------------------------------------------------------------------
-        // The Vaulter ignores the low slide-beams (it just ducks through them) so it can never jam underneath one.
-        function vSolid(L, r) { for (const p of L.platforms) if (!p.beam && intersects(r, p)) return p; return null; }
-        function vMoveX(L, b, dx) {   // returns blocked direction or 0
-            if (!dx) return 0;
-            const n = Math.max(1, Math.ceil(Math.abs(dx) / 6)), step = dx / n;
-            for (let i = 0; i < n; i++) {
-                b.x += step;
-                const p = vSolid(L, b);
-                if (p) { b.x = step > 0 ? p.x - b.width : p.x + p.w; return step > 0 ? 1 : -1; }
-            }
-            return 0;
-        }
-        function vMoveY(L, b, dy) {   // returns 1 when landed, -1 on a ceiling hit, else 0
-            if (!dy) return 0;
-            const n = Math.max(1, Math.ceil(Math.abs(dy) / 6)), step = dy / n;
-            for (let i = 0; i < n; i++) {
-                b.y += step;
-                const p = vSolid(L, b);
-                if (p) { if (step > 0) { b.y = p.y - b.height; return 1; } b.y = p.y + p.h; return -1; }
-            }
-            return 0;
-        }
-
-        function vaulterPlan(e, L, dir) {
-            // Find the nearest platform ahead (in `dir`) that a big arc can reach, then pick the lowest jump height whose
-            // simulated arc really lands on it (taller jumps clear pillars standing in the gap).
-            const G = 0.55, feetY = e.y + e.h, front = dir > 0 ? e.x + e.w : e.x;
-            let best = null, bestGap = 1e9;
-            for (const p of L.platforms) {
-                if (p.pillar || p.beam || p.w < 50) continue;
-                const gap = dir > 0 ? p.x - front : front - (p.x + p.w);
-                if (gap < -e.w * 0.5 || gap > 210) continue;           // must be ahead of us (not the platform we stand on)
-                if (p.y - feetY < -150) continue;                       // too high to reach
-                if (gap < bestGap) { best = p; bestGap = gap; }
-            }
-            if (!best) return null;
-            const inset = Math.min(34, best.w * 0.3);
-            const tx = dir > 0 ? best.x + inset : best.x + best.w - inset - e.w;   // land a little way onto the platform
-            for (const VY of [-13.2, -15, -17]) {
-                const disc = VY * VY - 2 * G * (e.y - (best.y - e.h));
-                if (disc < 0) continue;
-                const t = (-VY + Math.sqrt(disc)) / G;                   // frames until we are back down at landing height
-                const vx = clamp((tx - e.x) / t, -7, 7);
-                // simulate the exact in-game physics to be sure the arc lands on the target platform
-                const b = { x: e.x, y: e.y, width: e.w, height: e.h }; let svx = vx, svy = VY, ok = false;
-                for (let i = 0; i < 160; i++) {
-                    svy = Math.min(svy + G, 13);
-                    if (vMoveX(L, b, svx)) svx = 0;
-                    const r = vMoveY(L, b, svy);
-                    if (r === 1) { ok = vSolid(L, { x: b.x, y: b.y + 1, width: b.width, height: b.height }) === best; break; }
-                    if (r === -1) svy = 0.5;
-                    if (b.y > L.height + 200) break;
-                }
-                if (ok) return { vx: vx, vy: VY };
-            }
-            return null;
-        }
-
-        function updateVaulter(e, L, P, dx, dy, dist, sgn) {
-            const sp = e.spd, G = 0.55, body = { x: e.x, y: e.y, width: e.w, height: e.h };
-            const sync = () => { e.x = body.x; e.y = body.y; };
-            if (e.st === 'air') {
-                e.vy = Math.min(e.vy + G, 13);
-                if (vMoveX(L, body, e.vx)) e.vx = 0;                       // bumped a pillar: drop straight down
-                const by = vMoveY(L, body, e.vy);
-                sync();
-                if (by === 1) { e.st = 'land'; e.t = 0; e.vy = 0; e.vx = 0; fxDust(e.x + e.w / 2, e.y + e.h, 6, 4); addShake(2); }
-                else if (by === -1) e.vy = 0.5;
-                if (e.y > L.height + 300) { e.dead = true; e.x = -9999; }   // fell into the void
-                return;
-            }
-            const pl = vSolid(L, { x: e.x, y: e.y + 1, width: e.w, height: e.h });
-            if (!pl) { e.st = 'air'; e.vy = 0.5; e.vx = 0; return; }      // walked/was knocked off an edge
-            e.minX = pl.x; e.maxX = pl.x + pl.w;                           // remember the platform we stand on
-            if (e.st === 'land') { if (e.t >= 14) { e.st = 'idle'; e.cd = 6; } return; }
-            if (e.st === 'crouch') {
-                e.tele = e.t / 14;
-                if (e.t >= 14) { e.st = 'air'; e.vx = e.hop.vx; e.vy = e.hop.vy; e.dir = e.vx >= 0 ? 1 : -1; fxDust(e.x + e.w / 2, e.y + e.h, 5, 4); }
-                return;
-            }
-            if (e.cd > 0) e.cd--;
-            const awake = dist < 640 && Math.abs(dy) < 520;
-            if (!awake) { enemyPatrol(e, 0.6 * sp); return; }              // asleep: pace on its own platform
-            e.dir = sgn; e.vx = sgn;
-            const onSame = P.x + P.width > pl.x && P.x < pl.x + pl.w && Math.abs((P.y + P.height) - pl.y) < 60;
-            if (onSame) {                                                  // same platform: run at the player, pounce when close
-                if (Math.abs(dx) > 150) { body.x = e.x; vMoveX(L, body, sgn * 1.7 * sp); e.x = body.x; }
-                else if (e.cd <= 0) { e.hop = { vx: clamp(dx / 20, -4.5, 4.5), vy: -9.5 }; e.st = 'crouch'; e.t = 0; e.cd = 60; }
-                return;
-            }
-            // player is on another platform: go to the edge that faces them and jump across
-            const ahead = sgn > 0 ? e.x + e.w + 4 : e.x - 8;
-            const edgeAhead = !vSolid(L, { x: ahead, y: e.y + e.h + 2, width: 4, height: 4 });
-            if (edgeAhead) {
-                if (e.cd <= 0) { const h = vaulterPlan(e, L, sgn); if (h) { e.hop = h; e.st = 'crouch'; e.t = 0; e.cd = 20; } }
-                return;
-            }
-            const blocked = vMoveX(L, body, sgn * 1.7 * sp); e.x = body.x;
-            if (blocked && e.cd <= 0) { e.hop = { vx: sgn * 3.2, vy: -12 }; e.st = 'crouch'; e.t = 0; e.cd = 20; }   // hop over beams / walls
         }
 
         function drawEnemy(g, e, t) {
@@ -2484,13 +2378,9 @@
             const tc = ENEMY_TIERS[d.tier].color, py = e.y - (e.def.elite ? 16 : 11);
             g.fillStyle = tc;
             for (let i = 0; i < d.tier; i++) g.fillRect(cx - d.tier * 3.5 + i * 7, py, 5, 3);
-            {   // health bar on every monster: one segment per HP point, so each monster's specific health is readable
-                const bw = Math.max(26, Math.min(44, e.maxHp * 9)), bx = cx - bw / 2, seg = bw / e.maxHp;
-                g.fillStyle = 'rgba(0,0,0,0.65)'; g.fillRect(bx - 1, py - 7, bw + 2, 5);
-                for (let i = 0; i < e.maxHp; i++) {
-                    g.fillStyle = i < e.hp ? (e.hp <= 2 && d.elite ? '#ef4444' : tc) : 'rgba(255,255,255,0.12)';
-                    g.fillRect(bx + i * seg + 0.5, py - 6, Math.max(1, seg - 1), 3);
-                }
+            if (e.maxHp > 1) {
+                g.fillStyle = 'rgba(0,0,0,0.65)'; g.fillRect(cx - 14, py - 6, 28, 4);
+                g.fillStyle = e.hp <= 2 && d.elite ? '#ef4444' : tc; g.fillRect(cx - 13, py - 5, 26 * Math.max(0, e.hp) / e.maxHp, 2);
             }
             if (e.type === 'sniper' && e.st === 'aim') {   // laser sight
                 const len = gameLevelRay(e.x + e.w / 2, e.y + 8, e.aimA, 900), ex = cx + Math.cos(e.aimA) * len, ey = e.y + 8 + Math.sin(e.aimA) * len;
@@ -2659,46 +2549,6 @@
                 g.globalCompositeOperation = 'lighter'; g.fillStyle = '#fff'; g.fillRect(2, -10, 3, 3); g.fillRect(6, -10, 3, 3); glowAt(g, 4, -8, 10, ac, 0.8);
                 g.strokeStyle = rgba(ac, 0.7); g.lineWidth = 2; g.beginPath(); g.moveTo(-11, 8); g.lineTo(-17, -6); g.stroke();   // spectral blade
                 g.globalCompositeOperation = 'source-over'; g.restore();
-            },
-            vaulter(g, e, t, cx, cy, f, d) {
-                const air = e.st === 'air', cr = e.st === 'crouch' || e.st === 'land', bt = e.y + e.h;
-                g.save(); g.translate(cx, bt); g.scale(f, 1);
-                if (cr) g.scale(1.18, 0.74); else if (air) g.scale(0.86, 1.2);
-                // springy hind legs
-                g.strokeStyle = d.acc; g.lineWidth = 3; g.lineCap = 'round';
-                const kick = air ? -6 : Math.sin(t * 14 + e.x * 0.1) * 3;
-                g.beginPath(); g.moveTo(-5, -9); g.lineTo(-11, air ? -2 : -4 + kick * 0.3); g.lineTo(-7, 0); g.stroke();
-                g.beginPath(); g.moveTo(5, -9); g.lineTo(11, air ? -4 : -3 - kick * 0.3); g.lineTo(8, 0); g.stroke();
-                // body + head
-                g.fillStyle = d.col; g.beginPath(); g.moveTo(-11, -8); g.quadraticCurveTo(-13, -e.h + 4, -2, -e.h + 1); g.quadraticCurveTo(12, -e.h + 3, 12, -9); g.closePath(); g.fill();
-                g.strokeStyle = d.acc; g.lineWidth = 1.5; g.stroke();
-                // horns
-                g.fillStyle = d.acc; g.beginPath(); g.moveTo(-3, -e.h + 3); g.lineTo(-7, -e.h - 7); g.lineTo(1, -e.h + 1); g.fill();
-                g.beginPath(); g.moveTo(4, -e.h + 3); g.lineTo(9, -e.h - 6); g.lineTo(9, -e.h + 4); g.fill();
-                // eye (flashes red while winding up)
-                g.globalCompositeOperation = 'lighter'; g.fillStyle = cr ? '#ff3344' : '#fff7c2'; g.fillRect(3, -e.h + 8, 6, 3); glowAt(g, 6, -e.h + 9, 8, cr ? '#ff3344' : d.acc, 0.7);
-                g.globalCompositeOperation = 'source-over'; g.lineCap = 'butt'; g.restore();
-            },
-            spitter(g, e, t, cx, cy, f, d) {
-                const w = e.st === 'wind', sw = w ? 1 + e.t / 30 * 0.35 : 1 + Math.sin(t * 4 + e.x) * 0.04;
-                g.save(); g.translate(cx, e.y + e.h); g.scale(f, 1);
-                g.fillStyle = d.col; g.beginPath(); g.ellipse(0, -9 * sw, 13 * sw, 11 * sw, 0, Math.PI, 0); g.lineTo(13 * sw, 0); g.lineTo(-13 * sw, 0); g.closePath(); g.fill();
-                g.strokeStyle = d.acc; g.lineWidth = 1.5; g.stroke();
-                g.fillStyle = d.acc; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(-6 + i * 6, -6 - (i % 2) * 5, 2, 0, 6.283); g.fill(); }
-                // mouth/nozzle tilts toward the player
-                g.rotate(w ? -0.5 : -0.2); g.fillStyle = '#1a2e05'; g.fillRect(2, -e.h + 4, 12, 7); g.fillStyle = d.acc; g.fillRect(12, -e.h + 5, 3, 5);
-                g.restore();
-                if (w) { g.save(); g.globalCompositeOperation = 'lighter'; glowAt(g, cx + f * 12, e.y + 6, 10 + e.t / 30 * 8, d.acc, 0.8); g.restore(); }
-            },
-            hive(g, e, t, cx, cy, f, d) {
-                const w = e.st === 'wind', pulse = 1 + Math.sin(t * 5 + e.x) * 0.05 + (w ? e.t / 30 * 0.2 : 0);
-                g.save(); g.translate(cx, cy); g.scale(pulse, pulse);
-                g.fillStyle = d.col; g.beginPath(); g.ellipse(0, 0, 17, 12, 0, 0, 6.283); g.fill(); g.strokeStyle = d.acc; g.lineWidth = 1.5; g.stroke();
-                g.strokeStyle = rgba(d.acc, 0.55); g.lineWidth = 1; for (let i = -1; i <= 1; i++) { g.beginPath(); g.ellipse(0, i * 5, 12 - Math.abs(i) * 3, 3, 0, 0, 6.283); g.stroke(); }
-                g.fillStyle = '#12021a'; g.beginPath(); g.ellipse(0, 9, 6, 3.5, 0, 0, 6.283); g.fill();   // spawning hatch
-                g.globalCompositeOperation = 'lighter'; g.fillStyle = w ? '#ff3344' : '#fdf4ff'; g.fillRect(-8, -4, 4, 3); g.fillRect(4, -4, 4, 3);
-                glowAt(g, 0, 9, w ? 14 : 8, d.acc, 0.7);
-                g.globalCompositeOperation = 'source-over'; g.restore();
             }
         };
         function drawProjectiles(g, L, t) {
@@ -2770,8 +2620,6 @@
                 this.shieldTimer = upgradeLevel('startShield') > 0 ? 35 * upgradeLevel('startShield') : 0;
                 if ((savedData.rebirths || 0) >= 5) this.shieldTimer += 45;
                 this.shieldCooldown = 0;
-                this.shieldUses = 0;       // shield activations on this floor (reset() runs on every new floor)
-                this.shieldHp = 0; this.shieldHitCd = 0;
                 this.abilityPrimerT = 45 * upgradeLevel('abilityStart');
                 this.downBuffer = 0;
                 this.grappleBuffer = 0;
@@ -2836,21 +2684,15 @@
                 if (keys.downPressed) this.downBuffer = 7;
 
                 // Shield
-                if (this.shieldHitCd > 0) this.shieldHitCd--;
                 if (this.shieldTimer > 0) {
                     this.shieldTimer--;
                     if (this.shieldTimer <= 0) this.shieldActive = false;
                 }
-                if (keys.shieldPressed && (U.shieldDuration || 0) > 0) {
-                    if (this.shieldUses >= this.shieldMaxUses()) showCheatMessage(`NO SHIELD USES LEFT ON THIS FLOOR (${this.shieldMaxUses()}/${this.shieldMaxUses()})`);
-                    else if (this.shieldActive) { /* already up: no need to spend another use */ }
-                    else {
-                        this.shieldUses++;                            // limited number of activations per floor
-                        this.shieldActive = true;
-                        this.shieldHp = this.shieldMaxHp();
-                        this.shieldTimer = 120 + (U.shieldDuration * 40);
-                        audio.playShield(); fxShieldOn(this);
-                    }
+                if (keys.shieldPressed && this.shieldCooldown <= 0 && (U.shieldDuration || 0) > 0) {
+                    this.shieldActive = true;
+                    this.shieldTimer = 120 + (U.shieldDuration * 40) + upgradeLevel('shieldReserve') * 20;
+                    this.shieldCooldown = Math.max(150, 360 - upgradeLevel('shieldCooldown') * 30);
+                    audio.playShield(); fxShieldOn(this);
                 }
 
                 // Special states that fully own the frame
@@ -3064,25 +2906,6 @@
                 this.crouching = true;
                 audio.playSlide();
                 fxDust(this.x + this.width / 2, this.y + this.height, 8, 5);
-            }
-
-            // ---------- Shield health ----------
-            shieldMaxUses() { return 1 + upgradeLevel('shieldCharges'); }   // Aegis Charges: 1 use per floor, up to 3
-            shieldMaxHp() { return 3 + upgradeLevel('shieldReserve'); }   // Aegis Reserve: +1 shield health per level
-            // The shield soaks one hit and loses 1 health (a hit that is still being absorbed is only counted once).
-            // Returns true when the hit was blocked. At 0 health the shield breaks.
-            absorbHit() {
-                if (!this.shieldActive) return false;
-                if (this.shieldHitCd > 0) return true;
-                this.shieldHp--; this.shieldHitCd = 30;
-                const cx = this.x + this.width / 2, cy = this.y + this.height / 2;
-                if (this.shieldHp <= 0) {
-                    this.shieldActive = false; this.shieldTimer = 0; this.shieldHp = 0;
-                    fxBurst(cx, cy, 26, '#22d3ee', 6, 24, 3, 0.05); fxRing(cx, cy, 60, '#ffffff'); addShake(6);
-                    showCheatMessage('SHIELD BROKEN');
-                } else { fxRing(cx, cy, 40, '#22d3ee'); }
-                audio.playShield();
-                return true;
             }
 
             // ---------- Ground pound ----------
@@ -3330,18 +3153,14 @@
                 const length = (isDaily ? 18 : 12) + Math.min(floorNum, 20);
                 const effF = floorNum + (isDaily ? 3 : 0);
                 let eliteLeft = effF >= 6 ? ((floorNum % 3 === 0 || r3() < 0.3) ? 1 : 0) : 0;
-                // difficulty f(floor) = a*floor + b (0 until floor 15, then rising) drives everything below
-                const D = difficulty(floorNum);
-                this.difficulty = D;
-                if (D >= 2.5) eliteLeft += 1;   // from floor ~28 an extra elite guards the floor
 
                 for (let i = 0; i < length; i++) {
                     // Fairness-first route shaping: keep all main platforms within a conservative
                     // jump envelope, even on high floors/daily runs. Difficulty comes from timing,
                     // enemy choice and optional hazards—not impossible geometry.
                     const difficultyGap = Math.min(24, Math.floor(floorNum / 8) * 3);
-                    const gap = 76 + rng() * 34 + difficultyGap + Math.min(14, D * 1.5) + (isDaily ? 6 : 0); // still well inside the ~190px jump range
-                    const width = Math.max(132, (isDaily ? 155 : 175) - Math.min(floorNum * 1.1, 25)) - Math.min(24, D * 2.5);   // platforms shrink after floor 15
+                    const gap = 76 + rng() * 34 + difficultyGap + (isDaily ? 6 : 0); // capped at 140px
+                    const width = Math.max(132, (isDaily ? 155 : 175) - Math.min(floorNum * 1.1, 25));
                     const verticalStep = (rng() - 0.5) * 110; // max +/-55px from previous platform
                     currY = Math.max(245, Math.min(485, prevY + verticalStep));
                     // Final guard prevents a steep rise/fall after world-bound clamping.
@@ -3360,22 +3179,21 @@
 
                     // Spikes Hazard
                     let hasSpike = false;
-                    if (i >= 2 && width >= 140 - Math.min(24, D * 5) && rng() < (isDaily ? 0.42 : 0.24) + Math.min(0.14, D * 0.015) && floorNum >= (isDaily ? 1 : 2)) {
+                    if (i >= 2 && width >= 140 && rng() < (isDaily ? 0.42 : 0.24) && floorNum >= (isDaily ? 1 : 2)) {
                         // Leave generous side lanes; spikes never cover the full landing surface.
                         this.spikes.push({ x: currX + width * 0.32, y: currY - 18, w: width * 0.36, h: 18 });
                         hasSpike = true;
                     }
 
                     // Rotating Lasers
-                    // (normal runs get rotating lasers once the difficulty reaches 2, i.e. from floor 25)
-                    if ((isDaily || D >= 2) && i >= 3 && !hasSpike && rng() < (isDaily ? 0.16 : Math.min(0.14, (D - 1) * 0.02))) {
+                    if (isDaily && i >= 3 && !hasSpike && rng() < 0.16) {
                         this.lasers.push({
                             x: currX + width / 2, y: currY - 125, length: 110, angle: 0, speed: 0.025 + rng() * 0.025
                         });
                     }
 
                     // Enemy roll (kept so the base layout RNG sequence is unchanged; the spawner picks the type)
-                    const enemyRoll = rng() < (isDaily ? 0.6 : 0.3) + Math.min(0.3, D * 0.03);   // more monsters as difficulty rises
+                    const enemyRoll = rng() < (isDaily ? 0.6 : 0.3);
 
                     // Coins
                     if (rng() < 0.75) {
@@ -3459,13 +3277,10 @@
 
             // ---------- enemy helpers ----------
             spawnEnemies(r3, plat, o) {
-                const D = difficulty(o.floor);   // f(x) = a*x + b
-                const eff = o.floor + (o.daily ? 3 : 0), spd = 1 + Math.min(o.floor, 30) * 0.012 + (o.daily ? 0.2 : 0) + Math.min(D, 10) * 0.03;
-                // tougher monsters (tier 3+) become more common as the difficulty rises
-                const wt = (k) => ENEMY_TYPES[k].weight * (ENEMY_TYPES[k].tier >= 3 ? 1 + D * 0.25 : 1);
+                const eff = o.floor + (o.daily ? 3 : 0), spd = 1 + Math.min(o.floor, 30) * 0.012 + (o.daily ? 0.2 : 0);
                 const wpick = (pool) => {
-                    let tot = 0; for (const k of pool) tot += wt(k);
-                    let r = r3() * tot; for (const k of pool) { r -= wt(k); if (r <= 0) return k; }
+                    let tot = 0; for (const k of pool) tot += ENEMY_TYPES[k].weight;
+                    let r = r3() * tot; for (const k of pool) { r -= ENEMY_TYPES[k].weight; if (r <= 0) return k; }
                     return pool[pool.length - 1];
                 };
                 const pool = (place) => ENEMY_ORDER.filter(k => {
@@ -3487,9 +3302,7 @@
                         elite = true;
                     }
                 }
-                // bonus roll: once the difficulty is above 0 some platforms that missed the normal roll still get a monster
-                const bonusGround = !o.groundRoll && D > 0 && !elite && r3() < Math.min(0.2, D * 0.02);
-                if (!elite && (o.groundRoll || bonusGround)) {
+                if (!elite && o.groundRoll) {
                     const p = pool('ground');
                     if (p.length) {
                         const t = wpick(p), d = ENEMY_TYPES[t];
@@ -3497,7 +3310,7 @@
                         this.enemies.push(makeEnemy(t, x, plat.y - d.h, plat, spd));
                     }
                 }
-                const airP = 0.07 + Math.min(eff, 20) * 0.008 + (o.daily ? 0.04 : 0) + Math.min(0.12, D * 0.012);
+                const airP = 0.07 + Math.min(eff, 20) * 0.008 + (o.daily ? 0.04 : 0);
                 if (!elite && !o.hasSpike && !o.hasBeam && o.idx > 2 && r3() < airP) {
                     const p = pool('air');
                     if (p.length) {
@@ -3539,10 +3352,6 @@
             killEnemy(e, src) {
                 if (e.dead) return;
                 const d = e.def, ex = e.x + e.w / 2, ey = e.y + e.h / 2;
-                if (e.spawned) {   // minions released by a Hive Mother: no rewards, so they can't be farmed
-                    fxBurst(ex, ey, 14, d.acc, 4.5, 20, 2.8, 0.1); fxRing(ex, ey, 30, d.acc); audio.playHit();
-                    e.dead = true; e.x = -9999; return;
-                }
                 fxBurst(ex, ey, d.elite ? 60 : 26, d.acc, d.elite ? 9 : 6.2, 32, 3.5, 0.12);
                 fxBurst(ex, ey, 10, '#ffffff', 3.5, 18, 2.2, 0);
                 fxRing(ex, ey, d.elite ? 90 : 44, d.acc); addShake(d.elite ? 11 : 5);
@@ -3567,7 +3376,7 @@
                 addShake(11); audio.playSlam();
                 const P = this._p || player, nx = clamp(x, P.x, P.x + P.width), ny = clamp(y, P.y, P.y + P.height);
                 if (Math.hypot(x - nx, y - ny) < r) {
-                    if (P.absorbHit()) { /* shield soaked the blast */ }
+                    if (P.shieldActive) { fxRing(P.x + P.width / 2, P.y + P.height / 2, 40, '#22d3ee'); audio.playShield(); }
                     else triggerDeath('BLOWN UP BY ' + src);
                 }
                 for (const e of this.enemies) {   // chain reaction
@@ -3592,13 +3401,6 @@
                     triggerDeath('KILLED BY ' + e.def.name.toUpperCase());
                     return;
                 }
-                // the shield only BLOCKS: it costs shield health and bounces you back, it never kills the enemy
-                if (atk === 'shield') {
-                    if (e.def.explodes) { this.explodeEnemy(e); return; }   // the blast hits the shield instead
-                    e.contactCd = 40; e.stun = 18; e.flash = 4;
-                    P.absorbHit(); P.kick = side * 7; P.vy = Math.min(P.vy, -3);
-                    return;
-                }
                 // shieldbearer: front is immune to horizontal attacks
                 if (e.def.guard && side === e.dir && atk !== 'pound') {
                     const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
@@ -3610,7 +3412,7 @@
                     return;
                 }
                 if (e.def.explodes) { this.killEnemy(e, 'pop'); return; }
-                const dead = this.hurt(e, atk === 'pound' ? 2 : 1, atk);
+                const dead = this.hurt(e, atk === 'pound' ? 3 : 1, atk);
                 if (!dead) {   // survived: knock the player back and stun the enemy briefly
                     e.contactCd = 24; e.stun = 12;
                     if (P.isDashing) P.endDash(false);
@@ -3621,10 +3423,11 @@
             shockwave(pl) {
                 const cx = pl.x + pl.width / 2, cy = pl.y + pl.height;
                 let n = 0;
-                // the slam can no longer wipe out a whole crowd: it only hits the 2 nearest enemies, for 2 damage each
-                const near = this.enemies.filter(e => !e.dead && Math.abs(e.x + e.w / 2 - cx) < 150 && Math.abs(e.y + e.h / 2 - cy) < 80)
-                    .sort((a, b) => Math.abs(a.x + a.w / 2 - cx) - Math.abs(b.x + b.w / 2 - cx)).slice(0, 2);
-                for (const e of near) if (this.hurt(e, 2, 'pound')) n++;
+                for (const e of this.enemies) {
+                    if (e.dead) continue;
+                    const ex = e.x + e.w / 2, ey = e.y + e.h / 2;
+                    if (Math.abs(ex - cx) < 150 && Math.abs(ey - cy) < 80 && this.hurt(e, 3, 'pound')) n++;
+                }
                 for (const p of this.projectiles) if (p.kind === 'bolt' && Math.abs(p.x - cx) < 130 && Math.abs(p.y - cy) < 90) p.life = 0;
                 return n;
             }
@@ -3639,7 +3442,7 @@
                         p.x += p.vx;
                         if (this.hitsSolid({ x: p.x + (p.vx > 0 ? p.w - 2 : 0), y: p.y + 2, width: 2, height: p.h - 4 })) rm = true;
                         else if (intersects(P, { x: p.x, y: p.y, w: p.w, h: p.h })) {
-                            if (P.absorbHit()) { /* shield soaked the shockwave */ } else triggerDeath('SHOCKED BY ' + p.src.toUpperCase());
+                            if (P.shieldActive) { fxRing(pcx, pcy, 36, '#22d3ee'); audio.playShield(); } else triggerDeath('SHOCKED BY ' + p.src.toUpperCase());
                             rm = true;
                         }
                     } else if (!rm) {
@@ -3648,8 +3451,7 @@
                             while (df > Math.PI) df -= 6.283; while (df < -Math.PI) df += 6.283;
                             a += clamp(df, -p.home, p.home); p.vx = Math.cos(a) * p.speed; p.vy = Math.sin(a) * p.speed;
                         }
-                        if (p.g) p.vy += p.g;   // lobbed shots (Spitter) arc under gravity
-                        const n = Math.max(1, Math.ceil(Math.hypot(p.vx, p.vy) / 5)), sx = p.vx / n, sy = p.vy / n;
+                        const n = Math.max(1, Math.ceil(p.speed / 5)), sx = p.vx / n, sy = p.vy / n;
                         for (let s = 0; s < n && !rm; s++) {
                             p.x += sx; p.y += sy;
                             for (const pl of this.platforms) if (p.x > pl.x && p.x < pl.x + pl.w && p.y > pl.y && p.y < pl.y + pl.h) { rm = true; fxBurst(p.x, p.y, 5, p.col, 2.5, 10, 2, 0); break; }
@@ -3657,7 +3459,7 @@
                             const nx = clamp(p.x, P.x, P.x + P.width), ny = clamp(p.y, P.y, P.y + P.height);
                             if ((p.x - nx) * (p.x - nx) + (p.y - ny) * (p.y - ny) < p.r * p.r) {
                                 rm = true;
-                                if (P.absorbHit()) { fxBurst(p.x, p.y, 8, '#22d3ee', 3, 14, 2.4, 0); }
+                                if (P.shieldActive) { fxBurst(p.x, p.y, 8, '#22d3ee', 3, 14, 2.4, 0); fxRing(pcx, pcy, 38, '#22d3ee'); audio.playShield(); }
                                 else if (P.isDashing) { fxBurst(p.x, p.y, 10, p.col, 4, 14, 2.4, 0); gameState.score += 25; audio.playHit(); }   // dashing through bullets destroys them
                                 else triggerDeath('SHOT DOWN BY ' + p.src.toUpperCase());
                             }
@@ -3672,7 +3474,7 @@
                 // Spikes Collision
                 this.spikes.forEach(s => {
                     const hazardBox = upgradeLevel('hazardRead') ? {x:player.x+upgradeLevel('hazardRead')*2,y:player.y+2,width:Math.max(8,player.width-upgradeLevel('hazardRead')*4),height:player.height-4} : player;
-                    if (intersects(hazardBox, s) && !player.absorbHit()) triggerDeath("IMPALED ON SPIKES");
+                    if (intersects(hazardBox, s) && !player.shieldActive) triggerDeath("IMPALED ON SPIKES");
                 });
 
                 // Laser Hazard
@@ -3682,7 +3484,7 @@
                     const ly = l.y + Math.sin(l.angle) * l.length;
 
                     const laserMargin = upgradeLevel('hazardRead') * 2;
-                    if (Math.hypot(player.x + player.width / 2 - lx, player.y + player.height / 2 - ly) < Math.max(8,18-laserMargin) && !player.absorbHit()) {
+                    if (Math.hypot(player.x + player.width / 2 - lx, player.y + player.height / 2 - ly) < Math.max(8,18-laserMargin) && !player.shieldActive) {
                         triggerDeath("VAPORIZED BY LASER");
                     }
                 });
@@ -4106,58 +3908,10 @@
 
         // SECRET CHEAT: type Lukas2011 during a run to skip 5 floors.
         let secretCheatBuffer = '';
-        let emiel70Buffer = '';
-        let emiel76Buffer = '';
-        const EMIEL70_CHEAT = 'Emiel70';
-        const EMIEL76_CHEAT = 'Emiel76';
         const SECRET_CHEAT = 'Lukas2011';
         window.addEventListener('keydown', e => {
             if (listening) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) finishListening(e.code); return; }
             if (gameState.mode === 'PLAYING' && !e.repeat && e.key && e.key.length === 1) {
-                // One-time-per-player floor 70 glitch. The used flag is saved permanently.
-                emiel70Buffer = (emiel70Buffer + e.key).slice(-EMIEL70_CHEAT.length);
-                if (emiel70Buffer.toLowerCase() === EMIEL70_CHEAT.toLowerCase()) {
-                    emiel70Buffer = '';
-                    if (!savedData.emiel70Used) {
-                        savedData.emiel70Used = true;
-                        gameState.floor = 70;
-                        level.generate(gameState.floor, gameState.isDaily);
-                        player.reset(100, 350);
-                        savedData.bestFloor = Math.max(Number(savedData.bestFloor) || 1, 70);
-                        saveGameData();
-                        updateMenuStats();
-                        showCheatMessage('GLITCH ACTIVATED · FLOOR 70');
-                    } else {
-                        showCheatMessage('EMIEL70 GLITCH ALREADY USED');
-                    }
-                    e.preventDefault();
-                    return;
-                }
-                // Separate one-time-per-player floor 76 glitch.
-                emiel76Buffer = (emiel76Buffer + e.key).slice(-EMIEL76_CHEAT.length);
-                if (emiel76Buffer.toLowerCase() === EMIEL76_CHEAT.toLowerCase()) {
-                    emiel76Buffer = '';
-                    if (!savedData.emiel76Used) {
-                        savedData.emiel76Used = true;
-                        // Unlock Floor 75 as a permanent checkpoint when the Floor 76 glitch is used.
-                        savedData.checkpointFloor = Math.max(Number(savedData.checkpointFloor) || 1, 75);
-                        savedData.checkpointFloors = Array.isArray(savedData.checkpointFloors) ? savedData.checkpointFloors : [];
-                        if (!savedData.checkpointFloors.includes(75)) savedData.checkpointFloors.push(75);
-                        gameState.floor = 76;
-                        gameState.checkpointStart = 75;
-                        level.generate(gameState.floor, gameState.isDaily);
-                        player.reset(100, 350);
-                        savedData.bestFloor = Math.max(Number(savedData.bestFloor) || 1, 76);
-                        saveGameData();
-                        renderCheckpointOptions();
-                        updateMenuStats();
-                        showCheatMessage('GLITCH ACTIVATED · FLOOR 76');
-                    } else {
-                        showCheatMessage('EMIEL76 GLITCH ALREADY USED');
-                    }
-                    e.preventDefault();
-                    return;
-                }
                 lukasgeertsBuffer = (lukasgeertsBuffer + e.key).slice(-LUKASGEERTS_CHEAT.length);
                 if (lukasgeertsBuffer.toLowerCase() === LUKASGEERTS_CHEAT.toLowerCase()) {
                     lukasgeertsBuffer = '';
@@ -4249,9 +4003,11 @@
           host.querySelectorAll('[data-hud-toggle]').forEach(input => input.addEventListener('change', () => { hudPrefs[input.dataset.hudToggle] = input.checked; localStorage.setItem(HUD_PREF_KEY, JSON.stringify(hudPrefs)); applyHudPreferences(); }));
         }
         let selectedStartFloor = Math.max(1, Number(localStorage.getItem('onelife_start_floor') || 1));
+        function unlockedCheckpointFloor() { return Math.max(1, Math.floor((savedData.checkpointFloor || 1) / 5) * 5); }
         function renderCheckpointOptions() {
           const host = document.getElementById('checkpoint-options'); if (!host) return;
-          const opts = [1, ...[...(savedData.checkpointFloors || [])].sort((a,b) => a-b)];
+          const unlocked = unlockedCheckpointFloor(); const opts = [1];
+          for (let f=5; f<=unlocked; f+=5) opts.push(f);
           if (!opts.includes(selectedStartFloor)) selectedStartFloor = 1;
           host.innerHTML = opts.map(f => `<button data-start-floor="${f}" class="p-4 rounded-xl border ${selectedStartFloor===f?'border-cyan-400 bg-cyan-950/70 text-cyan-200':'border-slate-700 bg-slate-900/70 text-slate-300'} font-orbitron font-bold text-left"><span class="block text-lg">FLOOR ${f}</span><span class="text-[10px] opacity-70">${f===1?'Full run':'Checkpoint unlocked'}</span>${selectedStartFloor===f?'<span class="block text-[10px] mt-1 text-cyan-300">SELECTED ✓</span>':''}</button>`).join('');
           host.querySelectorAll('[data-start-floor]').forEach(btn => btn.addEventListener('click', () => { selectedStartFloor = Number(btn.dataset.startFloor); localStorage.setItem('onelife_start_floor', String(selectedStartFloor)); renderCheckpointOptions(); }));
@@ -4297,18 +4053,7 @@
             grantXP(50 + Math.min(150, gameState.floor * 10), `FLOOR ${gameState.floor} SURVIVED`);
             fxPortal();
             gameState.floor++;
-                const clearedFloor = gameState.floor - 1;
-                if (isCheckpointMilestone(clearedFloor)) {
-                    savedData.checkpointFloors = Array.isArray(savedData.checkpointFloors) ? savedData.checkpointFloors : [];
-                    if (!savedData.checkpointFloors.includes(clearedFloor)) {
-                        savedData.checkpointFloors.push(clearedFloor);
-                        savedData.checkpointFloor = Math.max(Number(savedData.checkpointFloor) || 1, clearedFloor);
-                        showCheatMessage(`CHECKPOINT UNLOCKED · FLOOR ${clearedFloor}`);
-                        saveGameData();
-                        renderCheckpointOptions();
-                    }
-                }
-                if (difficulty(gameState.floor) > 0 && difficulty(gameState.floor - 1) === 0) showCheatMessage('DIFFICULTY RISES FROM HERE · FLOOR ' + gameState.floor);
+                if (gameState.floor % 5 === 1 && gameState.floor > 5) { savedData.checkpointFloor = Math.max(savedData.checkpointFloor || 1, gameState.floor - 1); showCheatMessage(`CHECKPOINT UNLOCKED · FLOOR ${gameState.floor - 1}`); saveGameData(); renderCheckpointOptions(); }
                 if (gameState.floor % 3 === 0) savedData.tokens = (savedData.tokens || 0) + upgradeLevel('tokenFloor');
                 if (gameState.floor % 5 === 0) gameState.coinsRun += upgradeLevel('coinFloor') * 2;
             savedData.tokens = (savedData.tokens || 0) + 2;
@@ -4331,11 +4076,11 @@
             if (gameState.mode === 'DEATH') return;
             if (gameState.modeCode !== 'HARDCORE' && player && cause && cause.includes('VOID') && upgradeLevel('voidRescue') > 0 && !gameState.voidRescueUsed) {
                 const safe = level.platforms.filter(p => p.x + p.w > player.x - 20 && p.x < player.x + player.width + 20).sort((a,b) => Math.abs(a.y-player.y)-Math.abs(b.y-player.y))[0];
-                if (safe) { gameState.voidRescueUsed = true; player.x = Math.max(safe.x,Math.min(player.x,safe.x+safe.w-player.width)); player.y = safe.y-player.height; player.vy = -5; player.shieldActive = true; player.shieldHp = Math.max(player.shieldHp || 0, 3); player.shieldTimer = 90; gameState.mode = 'PLAYING'; showCheatMessage('VOID GRAPPLER · FALL RECOVERED'); return; }
+                if (safe) { gameState.voidRescueUsed = true; player.x = Math.max(safe.x,Math.min(player.x,safe.x+safe.w-player.width)); player.y = safe.y-player.height; player.vy = -5; player.shieldActive = true; player.shieldTimer = 90; gameState.mode = 'PLAYING'; showCheatMessage('VOID GRAPPLER · FALL RECOVERED'); return; }
             }
             if (gameState.modeCode !== 'HARDCORE' && player && upgradeLevel('revive') > (gameState.reviveUsed || 0)) {
                 gameState.reviveUsed = (gameState.reviveUsed || 0) + 1;
-                player.shieldActive = true; player.shieldHp = Math.max(player.shieldHp || 0, 3); player.shieldTimer = 150;
+                player.shieldActive = true; player.shieldTimer = 150;
                 player.vy = -8; player.kick = -player.facing * 2;
                 player.y = Math.max(20, player.y - 36);
                 gameState.mode = 'PLAYING';
@@ -4344,7 +4089,7 @@
             }
             if (gameState.modeCode !== 'HARDCORE' && player && upgradeLevel('lastStand') > 0 && !gameState.lastStandUsed) {
                 gameState.lastStandUsed = true;
-                player.shieldActive = true; player.shieldHp = Math.max(player.shieldHp || 0, 3); player.shieldTimer = 100;
+                player.shieldActive = true; player.shieldTimer = 100;
                 player.vy = -6; player.y = Math.max(20,player.y-24);
                 gameState.mode = 'PLAYING';
                 showCheatMessage('LAST STAND · EMERGENCY SHIELD');
@@ -4536,7 +4281,7 @@
                 const hb = BIOMES[getBiomeIndex(gameState.floor)];
                 hudText('hud-score', gameState.score);
                 hudText('hud-floor-num', `FLOOR ${gameState.floor}`);
-                hudText('hud-biome-name', hb.name + (difficulty(gameState.floor) > 0 ? ` · DIFFICULTY ${difficulty(gameState.floor).toFixed(1)}` : ''));
+                hudText('hud-biome-name', hb.name);
                 hudText('hud-coins', gameState.coinsRun);
                 hudText('hud-gems', savedData.gems || 0);
                 hudText('hud-tokens', savedData.tokens || 0);
@@ -4560,9 +4305,10 @@
                 setBar('hud-slam-bar', 100 - (player.poundCooldown / 75) * 100);
                 hudWidth('hud-dash-bar', dashPct);
 
-                const shieldPct = player.shieldActive ? (player.shieldHp / player.shieldMaxHp()) * 100 : (player.shieldUses >= player.shieldMaxUses() ? 0 : 100);
+                const shieldPct = player.shieldTimer > 0
+                    ? (player.shieldTimer / 200) * 100
+                    : Math.max(0, 100 - (player.shieldCooldown / 360) * 100);
                 hudWidth('hud-shield-bar', shieldPct);
-                { const el = document.getElementById('hud-lbl-shield'); if (el) { const tx2 = `SHIELD (${bindText('shield')}) ` + (player.shieldActive ? `${player.shieldHp}/${player.shieldMaxHp()} HP` : player.shieldUses >= player.shieldMaxUses() ? 'USED' : `READY ${player.shieldMaxUses() - player.shieldUses}/${player.shieldMaxUses()}`); if (el.innerText !== tx2) el.innerText = tx2; } }
                 }
 
                 // Camera: volgt de speler horizontaal en een beetje verticaal
@@ -4683,7 +4429,6 @@
             savedData.activeWeapon = null;
             savedData.bestFloor = 1;
             savedData.checkpointFloor = 1;
-            savedData.checkpointFloors = [];
             selectedStartFloor = 1; localStorage.setItem('onelife_start_floor','1');
             if (next === 1 && !savedData.rebirthUnlocks.includes('ascendant')) savedData.rebirthUnlocks.push('ascendant');
             if (next === 3 && !savedData.rebirthUnlocks.includes('eternal-spark')) savedData.rebirthUnlocks.push('eternal-spark');
@@ -5464,4 +5209,49 @@
 
 
 
-Er wordt een antwoord gegenereerd
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Nog bezig met genereren 
