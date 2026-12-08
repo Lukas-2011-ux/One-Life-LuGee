@@ -5430,10 +5430,9 @@
 
         // INITIALIZATION
         window.onload = async () => {
-            try {
-                const { data: sessionData } = await olSupabase.auth.getSession();
-                if (sessionData.session) await olLoadCloudSave(sessionData.session.user, '');
-            } catch (err) { console.warn('Could not restore cloud save session:', err); }
+            // Do not automatically restore the cloud save here: that used to remove
+            // the name-selection gate before the player could choose a new name.
+            // The existing anonymous session is retained and loaded after submission.
             syncToggles();
             buildVignette();
             fxPrebuild();
