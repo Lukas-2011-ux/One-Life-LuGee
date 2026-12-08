@@ -768,12 +768,17 @@
             if (error) throw error;
         }
 
-        async function olLoadCloudSave(user, chosenUsername) {
+        async function olLoadCloudSave(user, chosenUsername, forceRename = false) {
             olCurrentUser = user;
             const { data, error } = await olSupabase.from('player_saves').select('username,save_data').eq('user_id', user.id).maybeSingle();
             if (error) throw error;
             if (data && data.save_data) {
-                savedData = { ...savedData, ...data.save_data, globalPlayerName: data.username || data.save_data.globalPlayerName || chosenUsername || '' };
+                savedData = { ...savedData, ...data.save_data, globalPlayerName: forceRename ? chosenUsername : (data.username || data.save_data.globalPlayerName || chosenUsername || '') };
+                if (forceRename) {
+                    const { error: renameError } = await olSupabase.from('player_saves').update({ username: chosenUsername, save_data: savedData, updated_at: new Date().toISOString() }).eq('user_id', user.id);
+                    if (renameError) throw renameError;
+                    await olSupabase.auth.updateUser({ data: { username: chosenUsername } });
+                }
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(savedData));
                 loadSavedData();
             } else {
@@ -810,7 +815,7 @@
                     .from('player_saves').select('username,save_data').eq('user_id', user.id).maybeSingle();
                 if (readError) throw readError;
                 if (existing) {
-                    await olLoadCloudSave(user, existing.username || username);
+                    await olLoadCloudSave(user, username, true);
                 } else {
                     savedData.globalPlayerName = username;
                     const { error: insertError } = await olSupabase.from('player_saves').insert({
@@ -834,18 +839,19 @@
         document.getElementById('ol-auth-submit').addEventListener('click', olChoosePlayerName);
         document.getElementById('ol-email').addEventListener('keydown', e => { if (e.key === 'Enter') olChoosePlayerName(); });
 
-        // Restore the anonymous player session automatically on return visits.
-        (async function restoreAnonymousPlayer() {
+        // Na deze update moet iedereen opnieuw een spelersnaam bevestigen.
+        // De bestaande anonieme Supabase-sessie blijft behouden, zodat de oude cloud-save
+        // op user_id wordt geladen en alleen de gekozen weergavenaam wordt aangepast.
+        // We herstellen de sessie dus bewust NIET automatisch en tonen altijd de naamkeuze.
+        (async function prepareNameReconfirmation() {
             try {
-                const { data } = await olSupabase.auth.getSession();
-                const user = data.session?.user;
-                const rememberedName = user?.user_metadata?.username;
-                if (user && rememberedName) {
-                    document.getElementById('ol-email').value = rememberedName;
-                    await olLoadCloudSave(user, rememberedName);
-                }
+                await olSupabase.auth.getSession();
+                const gate = document.getElementById('ol-auth-gate');
+                if (gate) gate.style.display = 'flex';
+                const input = document.getElementById('ol-email');
+                if (input) input.value = '';
             } catch (err) {
-                console.warn('Could not restore player session:', err);
+                console.warn('Could not prepare name confirmation:', err);
             }
         })();
 
