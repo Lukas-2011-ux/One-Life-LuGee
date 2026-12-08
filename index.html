@@ -5367,8 +5367,8 @@
         const originalUpdateHudSkinRoad = updateHudLabels;
         updateHudLabels = function(){ originalUpdateHudSkinRoad(); if(gameState.modeCode==='SKIN_ROAD'||gameState.modeCode==='DARK_LOUIS_ROAD'){gameState.coinsRun=0;const c=document.getElementById('hud-coins');if(c)c.textContent='—';} };
 
-        // ADMIN SHORTCUT: type "AdminLukas" during a run to open the admin page.
-        // The admin page still requires the private ADMIN_KEY; this shortcut is not authentication.
+        // ADMIN SHORTCUT: type "AdminLukas" during a run to open local save management.
+        // No backend or ADMIN_KEY is used; this page edits this browser's local save only.
         (() => {
             const adminPhrase = 'adminlukas';
             let typed = '';
