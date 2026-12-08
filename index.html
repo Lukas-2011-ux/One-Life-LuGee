@@ -601,14 +601,11 @@
           <button type="button" id="ol-tab-login" style="flex:1;padding:11px;border:0;border-radius:8px;background:#164e63;color:white;font-weight:bold;cursor:pointer;">LOGIN</button>
           <button type="button" id="ol-tab-signup" style="flex:1;padding:11px;border:0;border-radius:8px;background:#1e293b;color:white;font-weight:bold;cursor:pointer;">NEW ACCOUNT</button>
         </div>
-        <label for="ol-email" style="display:block;margin:10px 0 5px;color:#cbd5e1;font-size:12px;">EMAIL</label>
-        <input id="ol-email" type="email" autocomplete="email" placeholder="you@example.com" style="box-sizing:border-box;width:100%;padding:12px;border:1px solid #334155;border-radius:8px;background:#0f172a;color:white;">
+        <label for="ol-email" style="display:block;margin:10px 0 5px;color:#cbd5e1;font-size:12px;">USERNAME</label>
+        <input id="ol-email" type="text" maxlength="20" autocomplete="username" placeholder="Your username" style="box-sizing:border-box;width:100%;padding:12px;border:1px solid #334155;border-radius:8px;background:#0f172a;color:white;">
         <label for="ol-password" style="display:block;margin:12px 0 5px;color:#cbd5e1;font-size:12px;">PASSWORD (MIN. 8 CHARACTERS)</label>
         <input id="ol-password" type="password" autocomplete="current-password" placeholder="Your password" style="box-sizing:border-box;width:100%;padding:12px;border:1px solid #334155;border-radius:8px;background:#0f172a;color:white;">
-        <div id="ol-username-wrap" style="display:none;">
-          <label for="ol-username" style="display:block;margin:12px 0 5px;color:#cbd5e1;font-size:12px;">PLAYER USERNAME</label>
-          <input id="ol-username" type="text" maxlength="20" autocomplete="nickname" placeholder="Choose a username" style="box-sizing:border-box;width:100%;padding:12px;border:1px solid #334155;border-radius:8px;background:#0f172a;color:white;">
-        </div>
+        
         <button type="button" id="ol-auth-submit" style="width:100%;margin-top:18px;padding:13px;border:1px solid #0284c7;border-radius:9px;background:linear-gradient(90deg,#0369a1,#164e63);color:white;font-weight:900;letter-spacing:1px;cursor:pointer;">LOGIN</button>
         <p id="ol-auth-status" role="status" style="min-height:34px;margin:12px 0 0;color:#7dd3fc;font-size:12px;line-height:1.5;text-align:center;"></p>
       </div>
@@ -798,8 +795,7 @@
 
         function olSetAuthMode(mode) {
             olAuthMode = mode;
-            document.getElementById('ol-username-wrap').style.display = mode === 'signup' ? 'block' : 'none';
-            document.querySelector('label[for="ol-username"]');
+            document.getElementById('ol-email').placeholder = mode === 'signup' ? 'Choose a username' : 'Your username';
             document.getElementById('ol-tab-login').style.background = mode === 'login' ? '#164e63' : '#1e293b';
             document.getElementById('ol-tab-signup').style.background = mode === 'signup' ? '#164e63' : '#1e293b';
             document.getElementById('ol-auth-submit').textContent = mode === 'login' ? 'LOGIN' : 'CREATE ACCOUNT';
@@ -807,23 +803,29 @@
 
         async function olSubmitAuth() {
             const status = document.getElementById('ol-auth-status');
-            const email = document.getElementById('ol-email').value.trim().toLowerCase();
+            const username = document.getElementById('ol-email').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,20);
             const password = document.getElementById('ol-password').value;
-            const username = document.getElementById('ol-username').value.trim().replace(/[^a-zA-Z0-9_ -]/g,'').slice(0,20);
-            if (!email || password.length < 8) { status.textContent = 'Enter a valid email and a password of at least 8 characters.'; return; }
-            if (olAuthMode === 'signup' && username.length < 3) { status.textContent = 'Choose a username with at least 3 characters.'; return; }
+            // Supabase Auth uses an internal email-shaped identifier; players only see username + password.
+            const email = username + '@onelife.invalid';
+            if (username.length < 3) { status.textContent = 'Username must be at least 3 characters (letters, numbers and _).'; return; }
+            if (password.length < 8) { status.textContent = 'Password must be at least 8 characters.'; return; }
             status.textContent = 'Connecting...';
             const btn = document.getElementById('ol-auth-submit'); btn.disabled = true;
             try {
                 let result;
                 if (olAuthMode === 'signup') {
                     localStorage.setItem('OL_PENDING_USERNAME_' + email, username);
-                    result = await olSupabase.auth.signUp({ email, password });
-                } else result = await olSupabase.auth.signInWithPassword({ email, password });
+                    result = await olSupabase.auth.signUp({ email, password, options: { data: { username } } });
+                } else {
+                    result = await olSupabase.auth.signInWithPassword({ email, password });
+                }
                 if (result.error) throw result.error;
-                if (!result.data.session) { status.textContent = 'Check your email to confirm your account, then return and log in.'; return; }
-                const pendingName = username || localStorage.getItem('OL_PENDING_USERNAME_' + email) || '';
-                await olLoadCloudSave(result.data.user, pendingName);
+                if (!result.data.session) {
+                    status.textContent = 'Account created. Turn off email confirmation in Supabase Authentication settings, then log in.';
+                    return;
+                }
+                olCloudReady = true;
+                await olLoadCloudSave(result.data.user, username);
                 localStorage.removeItem('OL_PENDING_USERNAME_' + email);
             } catch (err) { status.textContent = err.message || 'Login failed.'; }
             finally { btn.disabled = false; }
