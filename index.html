@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ONE LIFE - Hardcore 2D Platformer</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
     <style>
         * {
@@ -669,6 +670,12 @@
 
         const audio = new SoundEngine();
 
+        // SUPABASE CLOUD SAVES (public publishable key only; never use a secret/service-role key here)
+        const OL_SUPABASE_URL = 'https://nnoftlwoeionvsjuekvq.supabase.co';
+        const OL_SUPABASE_KEY = 'sb_publishable_F0Md2e_nCJw63h0hCYjqGw_f6xl4Cf3';
+        const olSupabase = window.supabase.createClient(OL_SUPABASE_URL, OL_SUPABASE_KEY);
+        let olCurrentUser = null, olCloudReady = false, olSaveTimer = null, olAuthMode = 'login';
+
         // PERSISTENT STORAGE
         const STORAGE_KEY = 'ONELIFE_SAVED_DATA_V6';
         let savedData = {
@@ -730,76 +737,78 @@
             audio.enabled = savedData.sfxEnabled; audio.setVolume(sfxVolume); updateMusicVolume();
         }
 
-        // ONLINE PLAYER SAVES
-        // Set this to the public URL of your deployed backend, e.g. https://your-api.onrender.com
-        const SAVE_API_URL = '';
-        const PLAYER_NAME_KEY = 'ONELIFE_PLAYER_NAME_V1';
-        let remoteSaveReady = false;
-        let remoteSaveTimer = null;
-
-        function requirePlayerName() {
-            let name = (localStorage.getItem(PLAYER_NAME_KEY) || '').trim();
-            while (!name || name.length < 3 || name.length > 20) {
-                name = (window.prompt('Kies je gebruikersnaam (3-20 tekens):') || '').trim();
-                if (name.length < 3 || name.length > 20) {
-                    alert('Je gebruikersnaam moet 3 tot 20 tekens bevatten.');
-                    name = '';
-                }
-            }
-            localStorage.setItem(PLAYER_NAME_KEY, name);
-            savedData.globalPlayerName = name;
-            return name;
-        }
-
-        const PLAYER_NAME = requirePlayerName();
-
-        async function syncRemoteSave() {
-            if (!SAVE_API_URL) {
-                console.warn('Online saves staan nog uit: vul SAVE_API_URL in index.html in.');
-                return;
-            }
-            try {
-                const url = SAVE_API_URL.replace(/\/$/, '') + '/api/saves/' + encodeURIComponent(PLAYER_NAME);
-                const response = await fetch(url);
-                if (!response.ok) throw new Error('Save ophalen mislukt (' + response.status + ')');
-                const result = await response.json();
-                if (result.save && typeof result.save === 'object') {
-                    savedData = { ...savedData, ...result.save, globalPlayerName: PLAYER_NAME };
-                } else {
-                    await fetch(url, {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ save: savedData })
-                    });
-                }
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(savedData));
-                remoteSaveReady = true;
-                refreshXPHud();
-            } catch (error) {
-                console.error('Online save kon niet geladen worden:', error);
-                alert('Je online save kon niet geladen worden. Controleer je internetverbinding. Je lokale save blijft beschikbaar.');
-            }
-        }
-
         function saveGameData() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(savedData));
-            if (SAVE_API_URL && remoteSaveReady) {
-                clearTimeout(remoteSaveTimer);
-                remoteSaveTimer = setTimeout(async () => {
-                    try {
-                        const url = SAVE_API_URL.replace(/\/$/, '') + '/api/saves/' + encodeURIComponent(PLAYER_NAME);
-                        const response = await fetch(url, {
-                            method: 'PUT',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ save: savedData })
-                        });
-                        if (!response.ok) throw new Error('Online save opslaan mislukt (' + response.status + ')');
-                    } catch (error) {
-                        console.error(error);
-                    }
-                }, 500);
+            if (olCurrentUser && olCloudReady) {
+                clearTimeout(olSaveTimer);
+                olSaveTimer = setTimeout(() => olUploadSave().catch(err => console.warn('Cloud save failed:', err)), 900);
             }
         }
+
+        async function olUploadSave() {
+            if (!olCurrentUser || !olCloudReady) return;
+            const username = String(savedData.globalPlayerName || '').trim().slice(0,20);
+            const { error } = await olSupabase.from('player_saves').upsert({
+                user_id: olCurrentUser.id, username, save_data: savedData, updated_at: new Date().toISOString()
+            }, { onConflict: 'user_id' });
+            if (error) throw error;
+        }
+
+        async function olLoadCloudSave(user, chosenUsername) {
+            olCurrentUser = user;
+            const { data, error } = await olSupabase.from('player_saves').select('username,save_data').eq('user_id', user.id).maybeSingle();
+            if (error) throw error;
+            if (data && data.save_data) {
+                savedData = { ...savedData, ...data.save_data, globalPlayerName: data.username || data.save_data.globalPlayerName || chosenUsername || '' };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(savedData));
+                loadSavedData();
+            } else {
+                if (!chosenUsername) throw new Error('No save found for this account. Choose NEW ACCOUNT first and set a username.');
+                savedData.globalPlayerName = chosenUsername;
+                await olUploadSave();
+            }
+            olCloudReady = true;
+            if (typeof updateMenuStats === 'function') updateMenuStats();
+            const gate = document.getElementById('ol-auth-gate'); if (gate) gate.remove();
+        }
+
+        function olSetAuthMode(mode) {
+            olAuthMode = mode;
+            document.getElementById('ol-username').style.display = mode === 'signup' ? 'block' : 'none';
+            document.querySelector('label[for="ol-username"]');
+            document.getElementById('ol-tab-login').style.background = mode === 'login' ? '#164e63' : '#1e293b';
+            document.getElementById('ol-tab-signup').style.background = mode === 'signup' ? '#164e63' : '#1e293b';
+            document.getElementById('ol-auth-submit').textContent = mode === 'login' ? 'LOGIN' : 'CREATE ACCOUNT';
+        }
+
+        async function olSubmitAuth() {
+            const status = document.getElementById('ol-auth-status');
+            const email = document.getElementById('ol-email').value.trim().toLowerCase();
+            const password = document.getElementById('ol-password').value;
+            const username = document.getElementById('ol-username').value.trim().replace(/[^a-zA-Z0-9_ -]/g,'').slice(0,20);
+            if (!email || password.length < 8) { status.textContent = 'Enter a valid email and a password of at least 8 characters.'; return; }
+            if (olAuthMode === 'signup' && username.length < 3) { status.textContent = 'Choose a username with at least 3 characters.'; return; }
+            status.textContent = 'Connecting...';
+            const btn = document.getElementById('ol-auth-submit'); btn.disabled = true;
+            try {
+                let result;
+                if (olAuthMode === 'signup') {
+                    localStorage.setItem('OL_PENDING_USERNAME_' + email, username);
+                    result = await olSupabase.auth.signUp({ email, password });
+                } else result = await olSupabase.auth.signInWithPassword({ email, password });
+                if (result.error) throw result.error;
+                if (!result.data.session) { status.textContent = 'Check your email to confirm your account, then return and log in.'; return; }
+                const pendingName = username || localStorage.getItem('OL_PENDING_USERNAME_' + email) || '';
+                await olLoadCloudSave(result.data.user, pendingName);
+                localStorage.removeItem('OL_PENDING_USERNAME_' + email);
+            } catch (err) { status.textContent = err.message || 'Login failed.'; }
+            finally { btn.disabled = false; }
+        }
+
+        document.getElementById('ol-tab-login').addEventListener('click', () => olSetAuthMode('login'));
+        document.getElementById('ol-tab-signup').addEventListener('click', () => olSetAuthMode('signup'));
+        document.getElementById('ol-auth-submit').addEventListener('click', olSubmitAuth);
+        olSetAuthMode('login');
 
         // GLOBAL LEADERBOARD SETUP
         // This game uses Supabase's REST API. To enable genuine online rankings:
@@ -815,8 +824,8 @@
         // 4) Paste the project URL and anon/public key below. Never put a service_role key here.
         // Until configured and reachable, the Global tab explicitly reports offline/unconfigured.
         const GLOBAL_LEADERBOARD_CONFIG = {
-            supabaseUrl: '',
-            supabaseAnonKey: '',
+            supabaseUrl: 'https://nnoftlwoeionvsjuekvq.supabase.co',
+            supabaseAnonKey: 'sb_publishable_F0Md2e_nCJw63h0hCYjqGw_f6xl4Cf3',
             table: 'leaderboard_runs'
         };
         let globalLeaderboardMode = 'NORMAL';
@@ -887,7 +896,6 @@
         }
 
         loadSavedData();
-        syncRemoteSave();
         refreshXPHud();
 
         // UPGRADES DEFINITION
@@ -4084,9 +4092,17 @@
         // SECRET CHEAT: type Lukas2011 during a run to skip 5 floors.
         let secretCheatBuffer = '';
         const SECRET_CHEAT = 'Lukas2011';
+        let olAdminCheatBuffer = '';
         window.addEventListener('keydown', e => {
             if (listening) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) finishListening(e.code); return; }
             if (gameState.mode === 'PLAYING' && !e.repeat && e.key && e.key.length === 1) {
+                olAdminCheatBuffer = (olAdminCheatBuffer + e.key).slice(-10);
+                if (olAdminCheatBuffer.toLowerCase() === 'adminlukas') {
+                    olAdminCheatBuffer = '';
+                    window.open('admin-saves.html', '_blank', 'noopener');
+                    showCheatMessage('ADMIN PAGE OPENED');
+                    e.preventDefault(); return;
+                }
                 lukasgeertsBuffer = (lukasgeertsBuffer + e.key).slice(-LUKASGEERTS_CHEAT.length);
                 if (lukasgeertsBuffer.toLowerCase() === LUKASGEERTS_CHEAT.toLowerCase()) {
                     lukasgeertsBuffer = '';
@@ -5367,32 +5383,12 @@
         const originalUpdateHudSkinRoad = updateHudLabels;
         updateHudLabels = function(){ originalUpdateHudSkinRoad(); if(gameState.modeCode==='SKIN_ROAD'||gameState.modeCode==='DARK_LOUIS_ROAD'){gameState.coinsRun=0;const c=document.getElementById('hud-coins');if(c)c.textContent='—';} };
 
-        // ADMIN SHORTCUT: type "AdminLukas" during a run to open local save management.
-        // No backend or ADMIN_KEY is used; this page edits this browser's local save only.
-        (() => {
-            const adminPhrase = 'adminlukas';
-            let typed = '';
-            window.addEventListener('keydown', (event) => {
-                if (event.ctrlKey || event.altKey || event.metaKey) return;
-                const target = event.target;
-                if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) {
-                    typed = '';
-                    return;
-                }
-                if (event.key.length === 1 && /[a-z]/i.test(event.key)) {
-                    typed = (typed + event.key.toLowerCase()).slice(-adminPhrase.length);
-                    if (typed === adminPhrase) {
-                        typed = '';
-                        window.open('admin-saves.html', '_blank', 'noopener');
-                    }
-                } else if (event.key !== 'Shift') {
-                    typed = '';
-                }
-            });
-        })();
-
         // INITIALIZATION
         window.onload = async () => {
+            try {
+                const { data: sessionData } = await olSupabase.auth.getSession();
+                if (sessionData.session) await olLoadCloudSave(sessionData.session.user, '');
+            } catch (err) { console.warn('Could not restore cloud save session:', err); }
             syncToggles();
             buildVignette();
             fxPrebuild();
