@@ -2,45 +2,40 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ONE LIFE — Savebeheer</title>
+<title>ONE LIFE — Lokale savebeheer</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#080d1b;color:#e8f4ff;font:15px Arial,sans-serif;padding:24px}
-main{max-width:1000px;margin:auto}h1{color:#55eaff}input,textarea,button{font:inherit;border-radius:8px;padding:11px;border:1px solid #31516c;background:#101b30;color:white}
-input{width:100%;margin:6px 0 12px}button{cursor:pointer;background:#075985;margin:4px}button:hover{background:#0e7490}
-.grid{display:grid;grid-template-columns:280px 1fr;gap:18px}.panel{background:#10182b;border:1px solid #233d59;border-radius:12px;padding:16px}
-#players{max-height:65vh;overflow:auto}.player{display:block;width:100%;text-align:left;background:#17243a;margin:5px 0}
-textarea{width:100%;min-height:60vh;font:13px monospace;white-space:pre}
-small{color:#9bb2c9}.status{min-height:24px;color:#67e8f9}
-@media(max-width:700px){.grid{grid-template-columns:1fr}}
-</style>
-</head>
+*{box-sizing:border-box}body{margin:0;background:#080d1b;color:#e8f4ff;font:15px Arial,sans-serif;padding:24px}main{max-width:1000px;margin:auto}h1{color:#55eaff}button{font:inherit;border-radius:8px;padding:11px 15px;border:1px solid #31516c;background:#075985;color:white;cursor:pointer;margin:5px 5px 5px 0}button:hover{background:#0e7490}textarea{width:100%;min-height:65vh;font:13px monospace;white-space:pre;background:#101b30;color:white;border:1px solid #31516c;border-radius:8px;padding:14px}.panel{background:#10182b;border:1px solid #233d59;border-radius:12px;padding:16px;margin:14px 0}.status{min-height:24px;color:#67e8f9}small{color:#9bb2c9}.warning{color:#fbbf24}
+</style></head>
 <body><main>
-<h1>ONE LIFE — SAVEBEHEER</h1>
-<p>Beheer hier de saves van je spelers. Open deze pagina via de cheat in je game.</p>
+<h1>ONE LIFE — LOKAAL SAVEBEHEER</h1>
 <div class="panel">
-<label>Backend URL</label><input id="api" placeholder="https://jouw-backend.onrender.com">
-<button id="connect">Verbinden / spelers laden</button>
-<div class="status" id="status"></div>
+<p>Je beheert de save die in deze browser op dit apparaat staat. Er is geen backend of ADMIN_KEY nodig.</p>
+<p><b>Gebruikersnaam:</b> <span id="username">Niet gevonden</span></p>
+<p class="warning"><b>Let op:</b> dit zijn alleen lokale gegevens. Je kunt hiermee geen saves van andere spelers op hun apparaten aanpassen.</p>
+<button id="reload">Save opnieuw laden</button>
+<button id="download">Backup downloaden</button>
 </div>
-<div class="grid" style="margin-top:18px">
-<section class="panel"><h2>Spelers</h2><div id="players">Nog niet geladen.</div></section>
-<section class="panel"><h2 id="selected">Selecteer een speler</h2>
-<textarea id="json" spellcheck="false" placeholder="Het savebestand verschijnt hier..."></textarea>
-<button id="save">Save opslaan</button><button id="reload">Opnieuw laden</button>
-<p><small>Je kunt hier alle velden aanpassen, bijvoorbeeld coins, gems, tokens, upgrades, skins en rebirths. Bewaar geldige JSON.</small></p>
-</section></div></main>
+<div class="panel">
+<h2>Savebestand aanpassen</h2>
+<textarea id="json" spellcheck="false" placeholder="Er is nog geen save gevonden."></textarea>
+<button id="save">Wijzigingen opslaan</button>
+<button id="reset">Lokale save wissen</button>
+<div class="status" id="status" role="status"></div>
+<small>Pas de JSON aan en klik op Wijzigingen opslaan. Ongeldige JSON wordt niet opgeslagen. Herlaad daarna ONE LIFE om de wijzigingen in het spel te zien.</small>
+</div></main>
 <script>
-const $=id=>document.getElementById(id);let selected='';
-function base(){return $('api').value.trim().replace(/\/$/,'')}
-// Automatisch ingestelde sleutel zodat je die niet telkens hoeft in te vullen.
-// LET OP: deze sleutel is zichtbaar in de openbare websitecode.
-const ADMIN_KEY='LukasF';
-function headers(){return {'Content-Type':'application/json','x-admin-key':ADMIN_KEY}}
-function status(t){$('status').textContent=t}
-async function request(path,options={}){const r=await fetch(base()+path,{...options,headers:{...headers(),...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'HTTP '+r.status);return d}
-async function loadPlayers(){if(!base())throw new Error('Vul de backend URL in.');const d=await request('/api/admin/saves');$('players').innerHTML='';d.players.forEach(p=>{const b=document.createElement('button');b.className='player';b.textContent=p.username+' — '+new Date(p.updated_at).toLocaleString();b.onclick=()=>loadPlayer(p.username);$('players').appendChild(b)});if(!d.players.length)$('players').textContent='Nog geen spelers.';status(d.players.length+' spelers gevonden.')}
-async function loadPlayer(name){const d=await request('/api/admin/saves/'+encodeURIComponent(name));selected=name;$('selected').textContent=name;$('json').value=JSON.stringify(d.save,null,2);status('Save van '+name+' geladen.')}
-$('connect').onclick=()=>loadPlayers().catch(e=>status(e.message));
-$('reload').onclick=()=>selected?loadPlayer(selected).catch(e=>status(e.message)):status('Selecteer eerst een speler.');
-$('save').onclick=async()=>{if(!selected)return status('Selecteer eerst een speler.');try{const save=JSON.parse($('json').value);await request('/api/admin/saves/'+encodeURIComponent(selected),{method:'PUT',body:JSON.stringify({save})});status('Save van '+selected+' is aangepast.');await loadPlayers()}catch(e){status('Niet opgeslagen: '+e.message)}};
+const SAVE_KEY='ONELIFE_SAVED_DATA_V6';
+const NAME_KEY='ONELIFE_PLAYER_NAME_V1';
+const $=id=>document.getElementById(id);
+function load(){
+ const raw=localStorage.getItem(SAVE_KEY);
+ $('username').textContent=localStorage.getItem(NAME_KEY)||'Geen gebruikersnaam ingesteld';
+ $('json').value=raw?JSON.stringify(JSON.parse(raw),null,2):'';
+ $('status').textContent=raw?'Lokale save geladen.':'Geen lokale save gevonden in deze browser.';
+}
+$('reload').onclick=()=>{try{load()}catch(e){$('status').textContent='Save kon niet gelezen worden: '+e.message}};
+$('save').onclick=()=>{try{const data=JSON.parse($('json').value);if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('De save moet een JSON-object zijn.');localStorage.setItem(SAVE_KEY,JSON.stringify(data));if(data.globalPlayerName)localStorage.setItem(NAME_KEY,String(data.globalPlayerName));$('username').textContent=localStorage.getItem(NAME_KEY)||'Geen gebruikersnaam ingesteld';$('status').textContent='Save lokaal opgeslagen. Herlaad ONE LIFE om de wijzigingen te laden.';}catch(e){$('status').textContent='Niet opgeslagen: '+e.message}};
+$('reset').onclick=()=>{if(confirm('Weet je zeker dat je de lokale ONE LIFE-save wilt wissen?')){localStorage.removeItem(SAVE_KEY);$('json').value='';$('status').textContent='Lokale save gewist.'}};
+$('download').onclick=()=>{try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)throw new Error('Geen save om te downloaden.');const blob=new Blob([JSON.stringify(JSON.parse(raw),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='onelife-save-backup.json';a.click();URL.revokeObjectURL(url);$('status').textContent='Backup gedownload.'}catch(e){$('status').textContent=e.message}};
+try{load()}catch(e){$('status').textContent='Save kon niet gelezen worden: '+e.message}
 </script></body></html>
