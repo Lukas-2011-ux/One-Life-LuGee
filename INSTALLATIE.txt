@@ -1,0 +1,24 @@
+ONE LIFE — gewijzigde bestanden
+
+1. Vervang je bestaande index.html door deze index.html.
+2. Vervang backend/server.js door backend/server.js uit deze map.
+3. Upload admin-saves.html naar je website (bv. https://jouwsite/admin-saves.html).
+4. Zet in de backend-hostinginstellingen een nieuwe geheime environment variable:
+   ADMIN_KEY = een lange, willekeurige geheime sleutel.
+   Bewaar deze sleutel privé en zet hem nooit in index.html of GitHub.
+5. In index.html: zoek SAVE_API_URL en vul de HTTPS-URL van je backend in.
+6. Deploy zowel de website als de backend opnieuw. De backend moet een persistente schijf
+   gebruiken voor DATABASE_PATH, anders kunnen online saves verdwijnen bij redeploy.
+7. Test met een nieuwe gebruikersnaam. De speler kiest bij de eerste start een naam van
+   3 tot 20 tekens. Zijn save wordt daarna op de backend opgeslagen.
+
+Savebeheer:
+- Open admin-saves.html.
+- Vul backend URL en ADMIN_KEY in.
+- Klik Verbinden, kies een speler, pas de JSON aan en klik Save opslaan.
+
+BELANGRIJKE BEPERKING:
+Een gebruikersnaam alleen is geen veilige accountlogin. Spelers kunnen een naam proberen
+te gebruiken die iemand anders al koos. Dit is een basis online save-systeem, geen
+beveiligde accountregistratie. Voor echte bescherming tegen overnemen van accounts is
+later een login met wachtwoord/e-mail of andere verificatie nodig.

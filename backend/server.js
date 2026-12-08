@@ -55,6 +55,12 @@ db.exec(`
     product_id TEXT NOT NULL,
     delivered_at TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS player_saves (
+    username TEXT PRIMARY KEY COLLATE NOCASE,
+    save_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
 `);
 
 app.use(cors({
@@ -64,7 +70,7 @@ app.use(cors({
 
 // Mollie sends its webhook as form-urlencoded.
 // This route is parsed separately below; JSON parser is for normal API calls.
-app.use(express.json({ limit: "20kb" }));
+app.use(express.json({ limit: "600kb" }));
 
 // Verify a JWT created by YOUR existing ONE LIFE login system.
 // The token's "sub" claim must be the authenticated account ID.
@@ -336,6 +342,69 @@ app.get("/api/my-checkpoints", requireAuth, (req, res) => {
   `).all(req.accountId);
 
   res.json({ checkpoints: rows.map(row => Number(row.floor)) });
+});
+
+
+// PLAYER SAVES. Usernames are identifiers, not secure accounts; add real login
+// before using this for valuable or paid player inventories.
+function cleanUsername(value) {
+  const name = String(value || '').trim();
+  if (!/^[A-Za-z0-9_ -]{3,20}$/.test(name)) return null;
+  return name;
+}
+
+app.get('/api/saves/:username', (req, res) => {
+  const username = cleanUsername(req.params.username);
+  if (!username) return res.status(400).json({ error: 'Ongeldige gebruikersnaam.' });
+  const row = db.prepare('SELECT save_json, updated_at FROM player_saves WHERE username = ? COLLATE NOCASE').get(username);
+  if (!row) return res.json({ save: null });
+  try { return res.json({ save: JSON.parse(row.save_json), updatedAt: row.updated_at }); }
+  catch { return res.status(500).json({ error: 'Savebestand is beschadigd.' }); }
+});
+
+app.put('/api/saves/:username', (req, res) => {
+  const username = cleanUsername(req.params.username);
+  const save = req.body?.save;
+  if (!username) return res.status(400).json({ error: 'Ongeldige gebruikersnaam.' });
+  if (!save || typeof save !== 'object' || Array.isArray(save)) return res.status(400).json({ error: 'Ongeldig savebestand.' });
+  const json = JSON.stringify({ ...save, globalPlayerName: username });
+  if (json.length > 500000) return res.status(413).json({ error: 'Savebestand is te groot.' });
+  const now = new Date().toISOString();
+  db.prepare(`INSERT INTO player_saves (username, save_json, updated_at) VALUES (?, ?, ?)
+    ON CONFLICT(username) DO UPDATE SET save_json = excluded.save_json, updated_at = excluded.updated_at`).run(username, json, now);
+  res.json({ ok: true, updatedAt: now });
+});
+
+function requireAdmin(req, res, next) {
+  const configuredKey = process.env.ADMIN_KEY;
+  if (!configuredKey) return res.status(503).json({ error: 'ADMIN_KEY is niet ingesteld op de backend.' });
+  if (!req.headers['x-admin-key'] || req.headers['x-admin-key'] !== configuredKey) return res.status(401).json({ error: 'Geen toegang.' });
+  next();
+}
+
+app.get('/api/admin/saves', requireAdmin, (req, res) => {
+  const players = db.prepare('SELECT username, updated_at FROM player_saves ORDER BY username COLLATE NOCASE').all();
+  res.json({ players });
+});
+
+app.get('/api/admin/saves/:username', requireAdmin, (req, res) => {
+  const username = cleanUsername(req.params.username);
+  if (!username) return res.status(400).json({ error: 'Ongeldige gebruikersnaam.' });
+  const row = db.prepare('SELECT save_json, updated_at FROM player_saves WHERE username = ? COLLATE NOCASE').get(username);
+  if (!row) return res.status(404).json({ error: 'Speler niet gevonden.' });
+  res.json({ username, save: JSON.parse(row.save_json), updatedAt: row.updated_at });
+});
+
+app.put('/api/admin/saves/:username', requireAdmin, (req, res) => {
+  const username = cleanUsername(req.params.username);
+  const save = req.body?.save;
+  if (!username || !save || typeof save !== 'object' || Array.isArray(save)) return res.status(400).json({ error: 'Ongeldige gebruikersnaam of save.' });
+  const json = JSON.stringify({ ...save, globalPlayerName: username });
+  if (json.length > 500000) return res.status(413).json({ error: 'Savebestand is te groot.' });
+  const now = new Date().toISOString();
+  db.prepare(`INSERT INTO player_saves (username, save_json, updated_at) VALUES (?, ?, ?)
+    ON CONFLICT(username) DO UPDATE SET save_json = excluded.save_json, updated_at = excluded.updated_at`).run(username, json, now);
+  res.json({ ok: true, updatedAt: now });
 });
 
 // Simple status endpoint for deployment checks.
