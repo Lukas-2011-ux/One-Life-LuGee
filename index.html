@@ -5367,6 +5367,30 @@
         const originalUpdateHudSkinRoad = updateHudLabels;
         updateHudLabels = function(){ originalUpdateHudSkinRoad(); if(gameState.modeCode==='SKIN_ROAD'||gameState.modeCode==='DARK_LOUIS_ROAD'){gameState.coinsRun=0;const c=document.getElementById('hud-coins');if(c)c.textContent='—';} };
 
+        // ADMIN SHORTCUT: type "AdminLukas" during a run to open the admin page.
+        // The admin page still requires the private ADMIN_KEY; this shortcut is not authentication.
+        (() => {
+            const adminPhrase = 'adminlukas';
+            let typed = '';
+            window.addEventListener('keydown', (event) => {
+                if (event.ctrlKey || event.altKey || event.metaKey) return;
+                const target = event.target;
+                if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) {
+                    typed = '';
+                    return;
+                }
+                if (event.key.length === 1 && /[a-z]/i.test(event.key)) {
+                    typed = (typed + event.key.toLowerCase()).slice(-adminPhrase.length);
+                    if (typed === adminPhrase) {
+                        typed = '';
+                        window.open('admin-saves.html', '_blank', 'noopener');
+                    }
+                } else if (event.key !== 'Shift') {
+                    typed = '';
+                }
+            });
+        })();
+
         // INITIALIZATION
         window.onload = async () => {
             syncToggles();
