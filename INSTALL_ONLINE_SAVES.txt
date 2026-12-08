@@ -1,0 +1,31 @@
+ONE LIFE - ONLINE SAVES INSTALLATION
+
+FILES TO UPLOAD TO YOUR EXISTING GITHUB REPOSITORY
+- index.html (replace the old one)
+- admin-saves.html (add to the same folder as index.html)
+- SUPABASE_ADMIN_POLICY.sql (reference file; do not upload this as a website page if you prefer)
+
+SUPABASE
+1. The game uses your Supabase Project URL and Publishable key in index.html/admin-saves.html.
+2. In SQL Editor, run the contents of SUPABASE_ADMIN_POLICY.sql once.
+3. In Authentication -> Sign In / Providers, make sure Email is enabled.
+4. If email confirmation is enabled, new players must click the confirmation email before logging in. You may keep it enabled for better account security.
+5. Never put a Supabase Secret key or service_role key in GitHub or HTML.
+
+PLAYER ACCOUNTS
+- New players choose a username, email and password using NEW ACCOUNT.
+- Returning players use LOGIN with the same email and password.
+- Saves are linked to the Supabase account, not just the username. This allows recovery on another device.
+- Usernames must be unique because the player_saves table has a unique username column.
+
+ADMIN
+- Create a normal account in the game using lugee2011@gmail.com.
+- Verify the email if Supabase asks you to.
+- Run SUPABASE_ADMIN_POLICY.sql.
+- During a run, type AdminLukas to open admin-saves.html.
+- Log in with the administrator email and password. Only that email is allowed by the admin page and SQL policy.
+
+IMPORTANT
+- The previous player_saves table must exist with columns user_id (uuid primary key), username (text unique not null), save_data (jsonb), updated_at (timestamptz).
+- The previously created player self-select/insert/update RLS policies must remain enabled.
+- This is a first working integration; test with a new test account before relying on it for important progress.
