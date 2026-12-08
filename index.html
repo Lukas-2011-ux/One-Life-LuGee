@@ -591,22 +591,15 @@
     </div>
 
 
-    <!-- ONE LIFE ACCOUNT GATE: required by the Supabase login code below -->
+    <!-- ONE LIFE: choose a display name; Supabase anonymous auth runs invisibly -->
     <div id="ol-auth-gate" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(2,6,23,.96);font-family:Arial,sans-serif;">
       <div style="width:min(440px,100%);padding:28px;border:1px solid #0ea5e9;border-radius:18px;background:#071426;box-shadow:0 0 35px rgba(14,165,233,.22);color:white;">
-        <div style="text-align:center;font-size:12px;letter-spacing:4px;color:#38bdf8;font-weight:bold;">ONE LIFE ACCOUNT</div>
-        <h2 style="margin:10px 0 6px;text-align:center;font-size:27px;font-weight:900;">WELCOME BACK</h2>
-        <p style="margin:0 0 20px;text-align:center;color:#94a3b8;font-size:13px;">Log in or create an account to load your online save.</p>
-        <div style="display:flex;gap:8px;margin-bottom:16px;">
-          <button type="button" id="ol-tab-login" style="flex:1;padding:11px;border:0;border-radius:8px;background:#164e63;color:white;font-weight:bold;cursor:pointer;">LOGIN</button>
-          <button type="button" id="ol-tab-signup" style="flex:1;padding:11px;border:0;border-radius:8px;background:#1e293b;color:white;font-weight:bold;cursor:pointer;">NEW ACCOUNT</button>
-        </div>
-        <label for="ol-email" style="display:block;margin:10px 0 5px;color:#cbd5e1;font-size:12px;">USERNAME</label>
-        <input id="ol-email" type="text" maxlength="20" autocomplete="username" placeholder="Your username" style="box-sizing:border-box;width:100%;padding:12px;border:1px solid #334155;border-radius:8px;background:#0f172a;color:white;">
-        <label for="ol-password" style="display:block;margin:12px 0 5px;color:#cbd5e1;font-size:12px;">PASSWORD (MIN. 8 CHARACTERS)</label>
-        <input id="ol-password" type="password" autocomplete="current-password" placeholder="Your password" style="box-sizing:border-box;width:100%;padding:12px;border:1px solid #334155;border-radius:8px;background:#0f172a;color:white;">
-        
-        <button type="button" id="ol-auth-submit" style="width:100%;margin-top:18px;padding:13px;border:1px solid #0284c7;border-radius:9px;background:linear-gradient(90deg,#0369a1,#164e63);color:white;font-weight:900;letter-spacing:1px;cursor:pointer;">LOGIN</button>
+        <div style="text-align:center;font-size:12px;letter-spacing:4px;color:#38bdf8;font-weight:bold;">ONE LIFE</div>
+        <h2 style="margin:10px 0 6px;text-align:center;font-size:27px;font-weight:900;">CHOOSE YOUR NAME</h2>
+        <p style="margin:0 0 20px;text-align:center;color:#94a3b8;font-size:13px;">Choose a player name to start. No password or login needed.</p>
+        <label for="ol-email" style="display:block;margin:10px 0 5px;color:#cbd5e1;font-size:12px;">PLAYER NAME</label>
+        <input id="ol-email" type="text" maxlength="20" autocomplete="nickname" placeholder="Your player name" style="box-sizing:border-box;width:100%;padding:12px;border:1px solid #334155;border-radius:8px;background:#0f172a;color:white;">
+        <button type="button" id="ol-auth-submit" style="width:100%;margin-top:18px;padding:13px;border:1px solid #0284c7;border-radius:9px;background:linear-gradient(90deg,#0369a1,#164e63);color:white;font-weight:900;letter-spacing:1px;cursor:pointer;">START PLAYING</button>
         <p id="ol-auth-status" role="status" style="min-height:34px;margin:12px 0 0;color:#7dd3fc;font-size:12px;line-height:1.5;text-align:center;"></p>
       </div>
     </div>
@@ -695,7 +688,7 @@
         const OL_SUPABASE_URL = 'https://nnoftlwoeionvsjuekvq.supabase.co';
         const OL_SUPABASE_KEY = 'sb_publishable_F0Md2e_nCJw63h0hCYjqGw_f6xl4Cf3';
         const olSupabase = window.supabase.createClient(OL_SUPABASE_URL, OL_SUPABASE_KEY);
-        let olCurrentUser = null, olCloudReady = false, olSaveTimer = null, olAuthMode = 'login';
+        let olCurrentUser = null, olCloudReady = false, olSaveTimer = null;
 
         // PERSISTENT STORAGE
         const STORAGE_KEY = 'ONELIFE_SAVED_DATA_V6';
@@ -793,48 +786,68 @@
             const gate = document.getElementById('ol-auth-gate'); if (gate) gate.remove();
         }
 
-        function olSetAuthMode(mode) {
-            olAuthMode = mode;
-            document.getElementById('ol-email').placeholder = mode === 'signup' ? 'Choose a username' : 'Your username';
-            document.getElementById('ol-tab-login').style.background = mode === 'login' ? '#164e63' : '#1e293b';
-            document.getElementById('ol-tab-signup').style.background = mode === 'signup' ? '#164e63' : '#1e293b';
-            document.getElementById('ol-auth-submit').textContent = mode === 'login' ? 'LOGIN' : 'CREATE ACCOUNT';
-        }
-
-        async function olSubmitAuth() {
+        async function olChoosePlayerName() {
             const status = document.getElementById('ol-auth-status');
-            const username = document.getElementById('ol-email').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,20);
-            const password = document.getElementById('ol-password').value;
-            // Supabase Auth uses an internal email-shaped identifier; players only see username + password.
-            const email = username + '@onelife.invalid';
-            if (username.length < 3) { status.textContent = 'Username must be at least 3 characters (letters, numbers and _).'; return; }
-            if (password.length < 8) { status.textContent = 'Password must be at least 8 characters.'; return; }
-            status.textContent = 'Connecting...';
-            const btn = document.getElementById('ol-auth-submit'); btn.disabled = true;
+            const username = document.getElementById('ol-email').value.trim().replace(/[^a-zA-Z0-9_ ]/g,'').slice(0,20);
+            if (username.length < 3) { status.textContent = 'Name must be at least 3 characters.'; return; }
+            const btn = document.getElementById('ol-auth-submit');
+            btn.disabled = true;
+            status.textContent = 'Starting your game...';
             try {
-                let result;
-                if (olAuthMode === 'signup') {
-                    localStorage.setItem('OL_PENDING_USERNAME_' + email, username);
-                    result = await olSupabase.auth.signUp({ email, password, options: { data: { username } } });
+                let { data: sessionData, error: sessionError } = await olSupabase.auth.getSession();
+                if (sessionError) throw sessionError;
+                let user = sessionData.session?.user;
+                if (!user) {
+                    const result = await olSupabase.auth.signInAnonymously({ options: { data: { username } } });
+                    if (result.error) throw result.error;
+                    user = result.data.user;
                 } else {
-                    result = await olSupabase.auth.signInWithPassword({ email, password });
+                    const result = await olSupabase.auth.updateUser({ data: { username } });
+                    if (result.error) throw result.error;
+                    user = result.data.user;
                 }
-                if (result.error) throw result.error;
-                if (!result.data.session) {
-                    status.textContent = 'Account created. Turn off email confirmation in Supabase Authentication settings, then log in.';
-                    return;
+                const { data: existing, error: readError } = await olSupabase
+                    .from('player_saves').select('username,save_data').eq('user_id', user.id).maybeSingle();
+                if (readError) throw readError;
+                if (existing) {
+                    await olLoadCloudSave(user, existing.username || username);
+                } else {
+                    savedData.globalPlayerName = username;
+                    const { error: insertError } = await olSupabase.from('player_saves').insert({
+                        user_id: user.id, username, save_data: savedData
+                    });
+                    if (insertError) {
+                        if (insertError.code === '23505') throw new Error('This player name is already taken. Choose another name.');
+                        throw insertError;
+                    }
+                    olCurrentUser = user;
+                    olCloudReady = true;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(savedData));
+                    if (typeof updateMenuStats === 'function') updateMenuStats();
+                    document.getElementById('ol-auth-gate')?.remove();
                 }
-                olCloudReady = true;
-                await olLoadCloudSave(result.data.user, username);
-                localStorage.removeItem('OL_PENDING_USERNAME_' + email);
-            } catch (err) { status.textContent = err.message || 'Login failed.'; }
-            finally { btn.disabled = false; }
+            } catch (err) {
+                status.textContent = err.message || 'Could not start. Please try again.';
+            } finally { btn.disabled = false; }
         }
 
-        document.getElementById('ol-tab-login').addEventListener('click', () => olSetAuthMode('login'));
-        document.getElementById('ol-tab-signup').addEventListener('click', () => olSetAuthMode('signup'));
-        document.getElementById('ol-auth-submit').addEventListener('click', olSubmitAuth);
-        olSetAuthMode('login');
+        document.getElementById('ol-auth-submit').addEventListener('click', olChoosePlayerName);
+        document.getElementById('ol-email').addEventListener('keydown', e => { if (e.key === 'Enter') olChoosePlayerName(); });
+
+        // Restore the anonymous player session automatically on return visits.
+        (async function restoreAnonymousPlayer() {
+            try {
+                const { data } = await olSupabase.auth.getSession();
+                const user = data.session?.user;
+                const rememberedName = user?.user_metadata?.username;
+                if (user && rememberedName) {
+                    document.getElementById('ol-email').value = rememberedName;
+                    await olLoadCloudSave(user, rememberedName);
+                }
+            } catch (err) {
+                console.warn('Could not restore player session:', err);
+            }
+        })();
 
         // GLOBAL LEADERBOARD SETUP
         // This game uses Supabase's REST API. To enable genuine online rankings:
