@@ -1,41 +1,24 @@
 <!doctype html>
-<html lang="nl">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ONE LIFE — Lokale savebeheer</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#080d1b;color:#e8f4ff;font:15px Arial,sans-serif;padding:24px}main{max-width:1000px;margin:auto}h1{color:#55eaff}button{font:inherit;border-radius:8px;padding:11px 15px;border:1px solid #31516c;background:#075985;color:white;cursor:pointer;margin:5px 5px 5px 0}button:hover{background:#0e7490}textarea{width:100%;min-height:65vh;font:13px monospace;white-space:pre;background:#101b30;color:white;border:1px solid #31516c;border-radius:8px;padding:14px}.panel{background:#10182b;border:1px solid #233d59;border-radius:12px;padding:16px;margin:14px 0}.status{min-height:24px;color:#67e8f9}small{color:#9bb2c9}.warning{color:#fbbf24}
-</style></head>
-<body><main>
-<h1>ONE LIFE — LOKAAL SAVEBEHEER</h1>
-<div class="panel">
-<p>Je beheert de save die in deze browser op dit apparaat staat. Er is geen backend of ADMIN_KEY nodig.</p>
-<p><b>Gebruikersnaam:</b> <span id="username">Niet gevonden</span></p>
-<p class="warning"><b>Let op:</b> dit zijn alleen lokale gegevens. Je kunt hiermee geen saves van andere spelers op hun apparaten aanpassen.</p>
-<button id="reload">Save opnieuw laden</button>
-<button id="download">Backup downloaden</button>
-</div>
-<div class="panel">
-<h2>Savebestand aanpassen</h2>
-<textarea id="json" spellcheck="false" placeholder="Er is nog geen save gevonden."></textarea>
-<button id="save">Wijzigingen opslaan</button>
-<button id="reset">Lokale save wissen</button>
-<div class="status" id="status" role="status"></div>
-<small>Pas de JSON aan en klik op Wijzigingen opslaan. Ongeldige JSON wordt niet opgeslagen. Herlaad daarna ONE LIFE om de wijzigingen in het spel te zien.</small>
-</div></main>
-<script>
-const SAVE_KEY='ONELIFE_SAVED_DATA_V6';
-const NAME_KEY='ONELIFE_PLAYER_NAME_V1';
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ONE LIFE · Admin Saves</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
+*{box-sizing:border-box}body{margin:0;background:#030712;color:#e5e7eb;font:16px Arial,sans-serif;padding:24px}main{max-width:1100px;margin:auto}h1{font-family:Arial,sans-serif;color:#67e8f9;letter-spacing:3px}.panel{background:#0f172a;border:1px solid #334155;border-radius:16px;padding:20px;margin:16px 0}input,textarea,button{font:inherit;border-radius:9px;padding:11px;border:1px solid #475569}input,textarea{background:#020617;color:#fff;width:100%;margin:6px 0 12px}textarea{min-height:360px;font-family:monospace;font-size:13px}button{background:#0e7490;color:white;font-weight:bold;cursor:pointer;margin:4px 4px 4px 0}button.secondary{background:#334155}button.danger{background:#991b1b}.muted{color:#94a3b8}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.player{border:1px solid #334155;border-radius:10px;padding:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}.player button{white-space:nowrap}#status{color:#fbbf24;white-space:pre-wrap}@media(max-width:650px){.row{grid-template-columns:1fr}.player{align-items:flex-start;flex-direction:column}}
+</style></head><body><main><h1>ONE LIFE · ADMIN</h1><p class="muted">Manage online player saves. Sign in with the administrator account.</p>
+<section id="login" class="panel"><h2>Administrator login</h2><label>Email</label><input id="email" type="email" value="lugee2011@gmail.com" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button id="loginBtn">Login</button><p id="status"></p></section>
+<section id="dashboard" style="display:none"><div class="panel"><div class="row"><div><h2>Players</h2><input id="search" placeholder="Search username..." /></div><div style="text-align:right"><button class="secondary" id="refresh">Refresh</button><button class="danger" id="logout">Logout</button></div></div><div id="players"></div></div>
+<div class="panel"><h2 id="editTitle">Select a player</h2><p class="muted">Edit the complete save_data JSON. Keep valid JSON syntax.</p><label>Username</label><input id="editUsername"><label>Save data (JSON)</label><textarea id="saveJson" spellcheck="false"></textarea><button id="saveBtn">Save player changes</button><p id="editStatus"></p></div></section>
+</main><script>
+const SUPABASE_URL='https://nnoftlwoeionvsjuekvq.supabase.co';
+const SUPABASE_KEY='sb_publishable_F0Md2e_nCJw63h0hCYjqGw_f6xl4Cf3';
+const ADMIN_EMAIL='lugee2011@gmail.com';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let rows=[],selected=null;
 const $=id=>document.getElementById(id);
-function load(){
- const raw=localStorage.getItem(SAVE_KEY);
- $('username').textContent=localStorage.getItem(NAME_KEY)||'Geen gebruikersnaam ingesteld';
- $('json').value=raw?JSON.stringify(JSON.parse(raw),null,2):'';
- $('status').textContent=raw?'Lokale save geladen.':'Geen lokale save gevonden in deze browser.';
-}
-$('reload').onclick=()=>{try{load()}catch(e){$('status').textContent='Save kon niet gelezen worden: '+e.message}};
-$('save').onclick=()=>{try{const data=JSON.parse($('json').value);if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('De save moet een JSON-object zijn.');localStorage.setItem(SAVE_KEY,JSON.stringify(data));if(data.globalPlayerName)localStorage.setItem(NAME_KEY,String(data.globalPlayerName));$('username').textContent=localStorage.getItem(NAME_KEY)||'Geen gebruikersnaam ingesteld';$('status').textContent='Save lokaal opgeslagen. Herlaad ONE LIFE om de wijzigingen te laden.';}catch(e){$('status').textContent='Niet opgeslagen: '+e.message}};
-$('reset').onclick=()=>{if(confirm('Weet je zeker dat je de lokale ONE LIFE-save wilt wissen?')){localStorage.removeItem(SAVE_KEY);$('json').value='';$('status').textContent='Lokale save gewist.'}};
-$('download').onclick=()=>{try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)throw new Error('Geen save om te downloaden.');const blob=new Blob([JSON.stringify(JSON.parse(raw),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='onelife-save-backup.json';a.click();URL.revokeObjectURL(url);$('status').textContent='Backup gedownload.'}catch(e){$('status').textContent=e.message}};
-try{load()}catch(e){$('status').textContent='Save kon niet gelezen worden: '+e.message}
+function status(msg){$('status').textContent=msg}
+async function requireAdmin(){const {data:{user}}=await sb.auth.getUser();if(!user||String(user.email||'').toLowerCase()!==ADMIN_EMAIL){$('login').style.display='block';$('dashboard').style.display='none';return false;}$('login').style.display='none';$('dashboard').style.display='block';await loadPlayers();return true}
+async function loadPlayers(){status('');$('players').innerHTML='Loading...';const {data,error}=await sb.from('player_saves').select('user_id,username,save_data,updated_at').order('updated_at',{ascending:false});if(error){$('players').textContent=error.message;return}rows=data||[];renderPlayers()}
+function renderPlayers(){const q=$('search').value.trim().toLowerCase();const list=rows.filter(r=>(r.username||'').toLowerCase().includes(q));$('players').innerHTML='';if(!list.length){$('players').textContent='No players found.';return}for(const r of list){const el=document.createElement('div');el.className='player';const label=document.createElement('span');label.textContent=(r.username||'(no username)')+' · '+r.user_id.slice(0,8);const b=document.createElement('button');b.textContent='Edit save';b.onclick=()=>selectPlayer(r);el.append(label,b);$('players').append(el)}}
+function selectPlayer(r){selected=r;$('editTitle').textContent='Editing: '+r.username;$('editUsername').value=r.username||'';$('saveJson').value=JSON.stringify(r.save_data||{},null,2);$('editStatus').textContent='';}
+$('loginBtn').onclick=async()=>{status('Signing in...');const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){status(error.message);return}try{await requireAdmin()}catch(e){status(e.message)}};
+$('refresh').onclick=loadPlayers;$('search').oninput=renderPlayers;$('logout').onclick=async()=>{await sb.auth.signOut();$('dashboard').style.display='none';$('login').style.display='block';};
+$('saveBtn').onclick=async()=>{if(!selected)return;$('editStatus').textContent='Saving...';let data;try{data=JSON.parse($('saveJson').value)}catch(e){$('editStatus').textContent='Invalid JSON: '+e.message;return}const username=$('editUsername').value.trim();if(username.length<3){$('editStatus').textContent='Username must contain at least 3 characters.';return}data.globalPlayerName=username;const {error}=await sb.from('player_saves').update({username,save_data:data,updated_at:new Date().toISOString()}).eq('user_id',selected.user_id);if(error){$('editStatus').textContent=error.message;return}$('editStatus').textContent='Saved successfully.';await loadPlayers();selected=rows.find(r=>r.user_id===selected.user_id)||null;if(selected)selectPlayer(selected)};
+sb.auth.getSession().then(({data})=>{if(data.session)requireAdmin()});
 </script></body></html>
