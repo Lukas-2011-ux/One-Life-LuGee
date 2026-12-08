@@ -590,6 +590,30 @@
         </div>
     </div>
 
+
+    <!-- ONE LIFE ACCOUNT GATE: required by the Supabase login code below -->
+    <div id="ol-auth-gate" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(2,6,23,.96);font-family:Arial,sans-serif;">
+      <div style="width:min(440px,100%);padding:28px;border:1px solid #0ea5e9;border-radius:18px;background:#071426;box-shadow:0 0 35px rgba(14,165,233,.22);color:white;">
+        <div style="text-align:center;font-size:12px;letter-spacing:4px;color:#38bdf8;font-weight:bold;">ONE LIFE ACCOUNT</div>
+        <h2 style="margin:10px 0 6px;text-align:center;font-size:27px;font-weight:900;">WELCOME BACK</h2>
+        <p style="margin:0 0 20px;text-align:center;color:#94a3b8;font-size:13px;">Log in or create an account to load your online save.</p>
+        <div style="display:flex;gap:8px;margin-bottom:16px;">
+          <button type="button" id="ol-tab-login" style="flex:1;padding:11px;border:0;border-radius:8px;background:#164e63;color:white;font-weight:bold;cursor:pointer;">LOGIN</button>
+          <button type="button" id="ol-tab-signup" style="flex:1;padding:11px;border:0;border-radius:8px;background:#1e293b;color:white;font-weight:bold;cursor:pointer;">NEW ACCOUNT</button>
+        </div>
+        <label for="ol-email" style="display:block;margin:10px 0 5px;color:#cbd5e1;font-size:12px;">EMAIL</label>
+        <input id="ol-email" type="email" autocomplete="email" placeholder="you@example.com" style="box-sizing:border-box;width:100%;padding:12px;border:1px solid #334155;border-radius:8px;background:#0f172a;color:white;">
+        <label for="ol-password" style="display:block;margin:12px 0 5px;color:#cbd5e1;font-size:12px;">PASSWORD (MIN. 8 CHARACTERS)</label>
+        <input id="ol-password" type="password" autocomplete="current-password" placeholder="Your password" style="box-sizing:border-box;width:100%;padding:12px;border:1px solid #334155;border-radius:8px;background:#0f172a;color:white;">
+        <div id="ol-username-wrap" style="display:none;">
+          <label for="ol-username" style="display:block;margin:12px 0 5px;color:#cbd5e1;font-size:12px;">PLAYER USERNAME</label>
+          <input id="ol-username" type="text" maxlength="20" autocomplete="nickname" placeholder="Choose a username" style="box-sizing:border-box;width:100%;padding:12px;border:1px solid #334155;border-radius:8px;background:#0f172a;color:white;">
+        </div>
+        <button type="button" id="ol-auth-submit" style="width:100%;margin-top:18px;padding:13px;border:1px solid #0284c7;border-radius:9px;background:linear-gradient(90deg,#0369a1,#164e63);color:white;font-weight:900;letter-spacing:1px;cursor:pointer;">LOGIN</button>
+        <p id="ol-auth-status" role="status" style="min-height:34px;margin:12px 0 0;color:#7dd3fc;font-size:12px;line-height:1.5;text-align:center;"></p>
+      </div>
+    </div>
+
     <script>
         // AUDIO MIXER: user-supplied soundtrack is optional; missing files fail safely to silence.
         const bgMusic = document.getElementById("bgMusic");
@@ -774,7 +798,7 @@
 
         function olSetAuthMode(mode) {
             olAuthMode = mode;
-            document.getElementById('ol-username').style.display = mode === 'signup' ? 'block' : 'none';
+            document.getElementById('ol-username-wrap').style.display = mode === 'signup' ? 'block' : 'none';
             document.querySelector('label[for="ol-username"]');
             document.getElementById('ol-tab-login').style.background = mode === 'login' ? '#164e63' : '#1e293b';
             document.getElementById('ol-tab-signup').style.background = mode === 'signup' ? '#164e63' : '#1e293b';
