@@ -16,10 +16,9 @@ small{color:#9bb2c9}.status{min-height:24px;color:#67e8f9}
 </head>
 <body><main>
 <h1>ONE LIFE — SAVEBEHEER</h1>
-<p>Log in met je geheime beheerdersleutel. Kies een speler, pas het JSON-savebestand aan en sla op.</p>
+<p>Beheer hier de saves van je spelers. Open deze pagina via de cheat in je game.</p>
 <div class="panel">
 <label>Backend URL</label><input id="api" placeholder="https://jouw-backend.onrender.com">
-<label>ADMIN_KEY</label><input id="key" type="password" placeholder="Geheime beheerdersleutel">
 <button id="connect">Verbinden / spelers laden</button>
 <div class="status" id="status"></div>
 </div>
@@ -33,10 +32,13 @@ small{color:#9bb2c9}.status{min-height:24px;color:#67e8f9}
 <script>
 const $=id=>document.getElementById(id);let selected='';
 function base(){return $('api').value.trim().replace(/\/$/,'')}
-function headers(){return {'Content-Type':'application/json','x-admin-key':$('key').value.trim()}}
+// Automatisch ingestelde sleutel zodat je die niet telkens hoeft in te vullen.
+// LET OP: deze sleutel is zichtbaar in de openbare websitecode.
+const ADMIN_KEY='LukasF';
+function headers(){return {'Content-Type':'application/json','x-admin-key':ADMIN_KEY}}
 function status(t){$('status').textContent=t}
 async function request(path,options={}){const r=await fetch(base()+path,{...options,headers:{...headers(),...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'HTTP '+r.status);return d}
-async function loadPlayers(){if(!base()||!$('key').value.trim())throw new Error('Vul backend URL en ADMIN_KEY in.');const d=await request('/api/admin/saves');$('players').innerHTML='';d.players.forEach(p=>{const b=document.createElement('button');b.className='player';b.textContent=p.username+' — '+new Date(p.updated_at).toLocaleString();b.onclick=()=>loadPlayer(p.username);$('players').appendChild(b)});if(!d.players.length)$('players').textContent='Nog geen spelers.';status(d.players.length+' spelers gevonden.')}
+async function loadPlayers(){if(!base())throw new Error('Vul de backend URL in.');const d=await request('/api/admin/saves');$('players').innerHTML='';d.players.forEach(p=>{const b=document.createElement('button');b.className='player';b.textContent=p.username+' — '+new Date(p.updated_at).toLocaleString();b.onclick=()=>loadPlayer(p.username);$('players').appendChild(b)});if(!d.players.length)$('players').textContent='Nog geen spelers.';status(d.players.length+' spelers gevonden.')}
 async function loadPlayer(name){const d=await request('/api/admin/saves/'+encodeURIComponent(name));selected=name;$('selected').textContent=name;$('json').value=JSON.stringify(d.save,null,2);status('Save van '+name+' geladen.')}
 $('connect').onclick=()=>loadPlayers().catch(e=>status(e.message));
 $('reload').onclick=()=>selected?loadPlayer(selected).catch(e=>status(e.message)):status('Selecteer eerst een speler.');
