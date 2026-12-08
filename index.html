@@ -730,8 +730,75 @@
             audio.enabled = savedData.sfxEnabled; audio.setVolume(sfxVolume); updateMusicVolume();
         }
 
+        // ONLINE PLAYER SAVES
+        // Set this to the public URL of your deployed backend, e.g. https://your-api.onrender.com
+        const SAVE_API_URL = '';
+        const PLAYER_NAME_KEY = 'ONELIFE_PLAYER_NAME_V1';
+        let remoteSaveReady = false;
+        let remoteSaveTimer = null;
+
+        function requirePlayerName() {
+            let name = (localStorage.getItem(PLAYER_NAME_KEY) || '').trim();
+            while (!name || name.length < 3 || name.length > 20) {
+                name = (window.prompt('Kies je gebruikersnaam (3-20 tekens):') || '').trim();
+                if (name.length < 3 || name.length > 20) {
+                    alert('Je gebruikersnaam moet 3 tot 20 tekens bevatten.');
+                    name = '';
+                }
+            }
+            localStorage.setItem(PLAYER_NAME_KEY, name);
+            savedData.globalPlayerName = name;
+            return name;
+        }
+
+        const PLAYER_NAME = requirePlayerName();
+
+        async function syncRemoteSave() {
+            if (!SAVE_API_URL) {
+                console.warn('Online saves staan nog uit: vul SAVE_API_URL in index.html in.');
+                return;
+            }
+            try {
+                const url = SAVE_API_URL.replace(/\/$/, '') + '/api/saves/' + encodeURIComponent(PLAYER_NAME);
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Save ophalen mislukt (' + response.status + ')');
+                const result = await response.json();
+                if (result.save && typeof result.save === 'object') {
+                    savedData = { ...savedData, ...result.save, globalPlayerName: PLAYER_NAME };
+                } else {
+                    await fetch(url, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ save: savedData })
+                    });
+                }
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(savedData));
+                remoteSaveReady = true;
+                refreshXPHud();
+            } catch (error) {
+                console.error('Online save kon niet geladen worden:', error);
+                alert('Je online save kon niet geladen worden. Controleer je internetverbinding. Je lokale save blijft beschikbaar.');
+            }
+        }
+
         function saveGameData() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(savedData));
+            if (SAVE_API_URL && remoteSaveReady) {
+                clearTimeout(remoteSaveTimer);
+                remoteSaveTimer = setTimeout(async () => {
+                    try {
+                        const url = SAVE_API_URL.replace(/\/$/, '') + '/api/saves/' + encodeURIComponent(PLAYER_NAME);
+                        const response = await fetch(url, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ save: savedData })
+                        });
+                        if (!response.ok) throw new Error('Online save opslaan mislukt (' + response.status + ')');
+                    } catch (error) {
+                        console.error(error);
+                    }
+                }, 500);
+            }
         }
 
         // GLOBAL LEADERBOARD SETUP
@@ -820,6 +887,7 @@
         }
 
         loadSavedData();
+        syncRemoteSave();
         refreshXPHud();
 
         // UPGRADES DEFINITION
